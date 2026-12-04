@@ -69,7 +69,11 @@ of this release.
   `node:test` and show its output; the lab form is described next to
   it. `node --test test/` is replaced by `node --test "test/*.test.js"`,
   since Node.js 24 does not accept a directory there.
-
+* The Native test returns the driver it gets to the store's pool when
+  the driver has a `release` method, as a client from
+  `@seneca/postgres-store` does. Before, the client was never returned,
+  so closing such a store waited for it and the test process did not
+  exit.
 
 ## 4.0.0
 

@@ -1081,6 +1081,13 @@ function basictest(settings) {
         foo.native$(
           verify(done, function (driver) {
             Assert.ok(driver)
+
+            // A store may hand out a client checked out of its pool, as
+            // @seneca/postgres-store does. Return it, or closing the store
+            // waits for it forever.
+            if ('function' === typeof driver.release) {
+              driver.release()
+            }
           }),
         )
       })
