@@ -13,7 +13,7 @@ Every test group takes one `settings` object:
 | ------- | ---- | ------- | ------- |
 | `seneca` | Seneca instance | `basictest`, `sorttest`, `limitstest`, `upserttest`, `sqltest`, `extended` | An instance with @seneca/entity and the store under test loaded, with the store's default (merging) save behaviour. Required. |
 | `senecaMergeFalse` | Seneca instance | `mergetest` | An instance whose store is configured to replace instead of merge on update (`merge: false` for @seneca/mem-store). Required by `mergetest`. |
-| `script` | test script | all groups | Where the tests are registered: a `@hapi/lab` script (`Lab.script()`), or the `node:test` module. Optional: when omitted a new lab script is created with `require('@hapi/lab').script()`, which needs `@hapi/lab` to be installed. |
+| `script` | test script | all groups | Where the tests are registered: the `node:test` module, or a `@hapi/lab` script (`Lab.script()`). Optional: when omitted a new lab script is created with `require('@hapi/lab').script()`, which needs `@hapi/lab` to be installed. @seneca/store-test does not depend on it; without it the group throws `@seneca/store-test: settings.script is not set and @hapi/lab is not installed: pass require('node:test') or a @hapi/lab script as settings.script`, with the load error as `cause`. |
 
 The script must provide `describe`, `it`, `before`, `beforeEach` and
 `afterEach`. Tests are registered with `script.it(name, options, fn)`

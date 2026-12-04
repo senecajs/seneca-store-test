@@ -66,8 +66,12 @@ or, for a plugin with its tests in `test/`, through the runner, which
 also sets the exit code from the results:
 
 ```sh
-node --test test/
+node --test "test/*.test.js"
 ```
+
+Node.js 24 does not accept a directory such as `test/` here, and
+Node.js 26 does. Without a path, `node --test` runs every file that
+matches its default patterns, such as `**/*.test.js`.
 
 The output starts:
 

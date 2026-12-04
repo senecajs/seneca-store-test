@@ -4,10 +4,10 @@
   "description": "Standard test cases for seneca stores",
   "main": "store-test.js",
   "scripts": {
-    "test": "lab -v -P test -L -t 80 -r console -o stdout -r html -o test/coverage.html -r lcov -o test/lcov.info && npm run test-examples",
-    "test-some": "lab -v -P test -L -r console -g ",
-    "test-examples": "for f in docs/examples/*.js; do node \"$f\" || exit 1; done && lab -v docs/examples/tiny-store/test",
-    "coverage": "lab -v -P test -t 80 -r html > test/coverage.html",
+    "test": "node --test --test-timeout=11111 --experimental-test-coverage --test-coverage-include=store-test.js --test-coverage-include=\"lib/*.js\" --test-coverage-exclude=\"test/**\" --test-coverage-lines=80 \"test/*.test.js\" \"docs/examples/tiny-store/test/*.test.js\" && npm run test-examples",
+    "test-some": "node --test --test-timeout=11111 --test-name-pattern=\"$TEST_PATTERN\" \"test/*.test.js\" \"docs/examples/tiny-store/test/*.test.js\"",
+    "test-examples": "for f in docs/examples/*.js; do node \"$f\" || exit 1; done",
+    "coverage": "node --test --test-timeout=11111 --experimental-test-coverage --test-coverage-include=store-test.js --test-coverage-include=\"lib/*.js\" --test-coverage-exclude=\"test/**\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=test/lcov.info \"test/*.test.js\" \"docs/examples/tiny-store/test/*.test.js\"",
     "prettier": "prettier --write --no-semi --single-quote *.js lib/*.js test/*.js",
     "reset": "npm run clean && npm i && npm test",
     "clean": "rm -rf node_modules package-lock.json yarn.lock",
@@ -49,7 +49,6 @@
     "docs"
   ],
   "dependencies": {
-    "@hapi/code": "^9.0.3",
     "async": "3.2.5",
     "chai": "4.3.7",
     "nid": "2.0.1"
@@ -59,7 +58,6 @@
     "seneca": "^4.0.0"
   },
   "devDependencies": {
-    "@hapi/lab": "^25.2.0",
     "@seneca/entity": "^29.0.0",
     "@seneca/mem-store": "^10.0.0",
     "prettier": "^3.3.2",

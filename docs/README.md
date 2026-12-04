@@ -15,7 +15,7 @@ works.
 
 The programs from the tutorial and guides are in [examples](examples/):
 [tiny-store](examples/tiny-store/) (the plugin, its `package.json` and
-its lab test) and [mem-store-node-test.js](examples/mem-store-node-test.js).
+its node:test test) and [mem-store-node-test.js](examples/mem-store-node-test.js).
 
 ## How-to guides
 
