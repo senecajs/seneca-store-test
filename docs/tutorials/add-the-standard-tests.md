@@ -291,35 +291,34 @@ module.exports = tiny_store
 ## 3. Install the test dependencies
 
 The tests need @seneca/store-test, Seneca 4, @seneca/entity and a test
-runner. @seneca/store-test works with @hapi/lab, used here, and
-with the Node.js test runner (see
-[Run the standard tests with node:test](../how-to/run-with-node-test.md)).
+runner. This tutorial uses the Node.js test runner (`node:test`), which
+needs no extra package. @seneca/store-test also works with @hapi/lab
+(see [Use @hapi/lab instead](#use-hapilab-instead) below).
 
 ```sh
-npm install --save-dev @seneca/store-test seneca@^4 @seneca/entity @hapi/lab
+npm install --save-dev @seneca/store-test seneca@^4 @seneca/entity
 ```
 
 ## 4. Write the test
 
 Create `test/tiny-store.test.js`. Each group of the standard tests is a
 function that takes a `settings` object with the Seneca instance to
-test and the script to register the tests with:
+test and the script to register the tests with, here the `node:test`
+module:
 
 ```js
-/* Runs the standard store tests against tiny-store with @hapi/lab.
- * From the repository root:
- *   npx lab -v docs/examples/tiny-store/test
+/* Runs the standard store tests against tiny-store with the Node.js test
+ * runner. From the repository root:
+ *   node --test "docs/examples/tiny-store/test/*.test.js"
  */
 'use strict'
 
+const test = require('node:test')
 const Seneca = require('seneca')
 const TinyStore = require('../tiny-store')
 
 // In your own plugin: const Shared = require('@seneca/store-test')
 const Shared = require('../../../..')
-
-const Lab = require('@hapi/lab')
-const lab = (exports.lab = Lab.script())
 
 function makeSeneca(store_opts = {}) {
   return (
@@ -339,23 +338,23 @@ const test_opts = {
   seneca: Seneca().test().use('@seneca/entity', { mem_store: false }),
   name: 'tiny-store',
 }
-Shared.test.init(lab, test_opts)
-Shared.test.keyvalue(lab, test_opts)
+Shared.test.init(test, test_opts)
+Shared.test.keyvalue(test, test_opts)
 
 // The standard groups share one instance.
 const seneca = makeSeneca()
-Shared.basictest({ seneca, script: lab })
-Shared.sorttest({ seneca, script: lab })
-Shared.limitstest({ seneca, script: lab })
-Shared.upserttest({ seneca, script: lab })
+Shared.basictest({ seneca, script: test })
+Shared.sorttest({ seneca, script: test })
+Shared.limitstest({ seneca, script: test })
+Shared.upserttest({ seneca, script: test })
 
 // mergetest needs an instance whose store replaces instead of merging.
 const seneca_replace = makeSeneca({ merge: false })
-Shared.mergetest({ senecaMergeFalse: seneca_replace, script: lab })
+Shared.mergetest({ senecaMergeFalse: seneca_replace, script: test })
 
 // Close every instance when the tests are done, whether they passed or
 // not, so that the process exits.
-lab.after(async () => {
+test.after(async () => {
   for (const instance of [test_opts.seneca, seneca, seneca_replace]) {
     await new Promise((resolve) => instance.close(resolve))
   }
@@ -374,174 +373,71 @@ The second instance is shared by `basictest`, `sorttest`,
 uses before its tests. The third has `merge: false`, so that
 `mergetest` can check that saves replace instead of merge.
 
+### Use @hapi/lab instead
+
+To run the groups with @hapi/lab, install it
+(`npm install --save-dev @hapi/lab`), create a lab script with
+`const lab = (exports.lab = require('@hapi/lab').script())`, and pass
+`lab` where the test above passes `test`: as the first argument of
+`test.init` and `test.keyvalue`, as `script` in the groups, and
+`lab.after` for the hook. Run it with `npx lab -v -P test`.
+
 ## 5. Run the tests
 
 In this repository, from its root:
 
 ```sh
-npx lab -v docs/examples/tiny-store/test
+node --test "docs/examples/tiny-store/test/*.test.js"
 ```
 
-In your plugin, with the test in `test/`, `npx lab -v -P test`. The
-output on Node.js 24 with seneca 4.0.0, @seneca/entity 29.0.0 and
-@hapi/lab 25:
+In your plugin, with the test in `test/`,
+`node --test "test/*.test.js"`. The output on Node.js 24 with seneca
+4.0.0 and @seneca/entity 29.0.0 starts:
 
 ```
-store-init
-  ✔ 1) load-store-plugin (122 ms)
-  ✔ 2) clear-data (4 ms)
-store-keyvalue
-  ✔ 3) save-load-auto-id (16 ms)
-  ✔ 4) save-load-given-id (10 ms)
-  ✔ 5) remove (7 ms)
-Basic Tests
-  Load
-    ✔ 6) should load an entity qqq (2 ms)
-    ✔ 7) should return null for non existing entity (1 ms)
-    ✔ 8) should support filtering (1 ms)
-    ✔ 9) should filter with AND (2 ms)
-    ✔ 10) should filter with AND 2 (2 ms)
-    ✔ 11) should support different attribute types (3 ms)
-    ✔ 12) should not mix attributes from entity to query for filtering (2 ms)
-    ✔ 13) should reload current entity if no query provided and id present (1 ms)
-    ✔ 14) should do nothing if no query provided and id not present (1 ms)
-  Save
-    ✔ 15) should save an entity to store (and generate an id) (4 ms)
-    ✔ 16) should save an entity to store (with provided id) (2 ms)
-    ✔ 17) should update an entity if id provided (3 ms)
-    ✔ 18) should update an entity if id provided (2 ms)
-    ✔ 19) should save an entity if id provided but original doesn't exist (2 ms)
-    ✔ 20) should support different attribute types (4 ms)
-    ✔ 21) should allow dublicate attributes (3 ms)
-    ✔ 22) should not save modifications to entity after save completes (2 ms)
-    ✔ 23) should not backport modification to saved entity to the original one (1 ms)
-    ✔ 24) should clear an attribute if = null (4 ms)
-    when the id$ arg passed to #save$ is undefined
-      ✔ 25) should generate a new id and save the entity (3 ms)
-    when the id$ arg passed to #save$ is null
-      ✔ 26) should generate a new id and save the entity (3 ms)
-    when the provided id is null
-      ✔ 27) should generate a new id and save the entity (3 ms)
-    when the provided id is undefined
-      ✔ 28) should generate a new id and save the entity (4 ms)
-  List
-    ✔ 29) should load all elements if no params (2 ms)
-    ✔ 30) should load all elements if no params 2 (1 ms)
-    ✔ 31) should load all elements if no query provided (1 ms)
-    ✔ 32) should list entities by id (2 ms)
-    ✔ 33) should list entities by integer property (2 ms)
-    ✔ 34) should list entities by string property (1 ms)
-    ✔ 35) should list entities by two properties (1 ms)
-    ✔ 36) should support opaque ids (array) (1 ms)
-    ✔ 37) should support opaque ids (single id) (1 ms)
-    ✔ 38) should support opaque ids (string) (1 ms)
-    ✔ 39) should filter with AND (1 ms)
-    ✔ 40) should not mix attributes from entity to query for filtering (1 ms)
-  Remove
-    ✔ 41) should delete only an entity (2 ms)
-    ✔ 42) should delete all entities if all$ = true (3 ms)
-    ✔ 43) should delete an entity by property (3 ms)
-    ✔ 44) should delete entities filtered by AND (2 ms)
-    ✔ 45) should return deleted entity if load$: true (2 ms)
-    ✔ 46) should never return deleted entities if all$: true (1 ms)
-    ✔ 47) should not delete current ent (only uses query) (2 ms)
-    ✔ 48) should delete current entity if no query present (4 ms)
-  Native
-    ✔ 49) should prived direct access to the driver (1 ms)
-Sorting
-  Load
-    ✔ 50) should support ascending order (2 ms)
-    ✔ 51) should support descending order (1 ms)
-  List
-    ✔ 52) should support ascending order (1 ms)
-    ✔ 53) should support descending order (1 ms)
-  Remove
-    ✔ 54) should support ascending order (2 ms)
-    ✔ 55) should support descending order (2 ms)
-Limits
-  ✔ 56) check setup correctly (1 ms)
-  Load
-    ✔ 57) should support skip and sort (1 ms)
-    ✔ 58) should return empty array when skipping all the records (1 ms)
-    ✔ 59) should not be influenced by limit (1 ms)
-    ✔ 60) should ignore skip < 0 (1 ms)
-    ✔ 61) should ignore limit < 0 (2 ms)
-    ✔ 62) should ignore invalid qualifier values (2 ms)
-  List
-    ✔ 63) should support limit, skip and sort (1 ms)
-    ✔ 64) should return empty array when skipping all the records (2 ms)
-    ✔ 65) should return correct number of records if limit is too high (1 ms)
-    ✔ 66) should ignore skip < 0 (2 ms)
-    ✔ 67) should ignore limit < 0 (1 ms)
-    ✔ 68) should ignore invalid qualifier values (2 ms)
-  Remove
-    ✔ 69) should support limit, skip and sort (4 ms)
-    ✔ 70) should not be impacted by limit > 1 (3 ms)
-    ✔ 71) should work with all$: true (2 ms)
-    ✔ 72) should not delete anyithing when skipping all the records (3 ms)
-    ✔ 73) should delete correct number of records if limit is too high (3 ms)
-    ✔ 74) should ignore skip < 0 (2 ms)
-    ✔ 75) should ignore limit < 0 (2 ms)
-    ✔ 76) should ignore invalid qualifier values (2 ms)
-Upserts
-  matches on 1 upsert$ field
-    ✔ 77) updates the entity (5 ms)
-    ✔ 78) shouldn't mutate the original entity after save completes (3 ms)
-  matches on 1 upsert$ field, some data$ fields missing
-    ✔ 79) retains the entity fields missing from data$ (3 ms)
-  matches on 1 upsert$ field, save$ includes id$ the field
-    ✔ 80) updates the fields and ignores the id$ qualifier (3 ms)
-  matches on 2 upsert$ fields
-    ✔ 81) updates the entity (4 ms)
-  no match, 1 upsert$ field
-    ✔ 82) creates a new entity (5 ms)
-  no match, 1 upsert$ field, save$ includes the id$ field
-    ✔ 83) creates a new entity with the given id (6 ms)
-  no match, 2 upsert$ fields
-    ✔ 84) creates a new entity (4 ms)
-  bombarding the store with near-parallel upserts
-    ✔ 85) has no race condition - creates a single new entity (6 ms)
-  entity matches on a private field
-    ✔ 86) creates a new entity (3 ms)
-  entity matches on a private and a public field
-    ✔ 87) matches by the public field and updates the entity (2 ms)
-  empty upsert$ array
-    ✔ 88) creates a new document (5 ms)
-  entity matches on a field with the `undefined` value
-    ✔ 89) creates a new document (5 ms)
-  some upsert$ fields are blank in existing entities
-    ✔ 90) creates a new entity (3 ms)
-  fields in upsert$ are not present in the data$ object
-    ✔ 91) creates a new entity because it can never match (4 ms)
-  upserting on the id field, match exists
-    ✔ 92) updates the matching entity (3 ms)
-    ✔ 93) works with load$ after the update (3 ms)
-  upserting on the id field, no match
-    ✔ 94) creates a new document with that id (4 ms)
-    ✔ 95) works with load$ after the creation (3 ms)
-  upserting on the id and some field, match exists
-    ✔ 96) updates the matching entity (9 ms)
-    ✔ 97) works with load$ after the update (4 ms)
-  upserting on the id and some field, match does not exist
-    ✔ 98) creates a new document with that id (4 ms)
-    ✔ 99) works with load$ after the creation (5 ms)
-  save$ invoked on a saved entity instance, match exists
-    ✔ 100) completely ignores the upsert$ directive (4 ms)
-  happy path
-    ✔ 101) is happy (5 ms)
-Testing the merge option
-  ✔ 102) should allow to not merge during update with merge$: false (3 ms)
-  merge:false as plugin option
-    ✔ 103) should update an entity if id provided (3 ms)
-    ✔ 104) should allow to merge during update with merge$: true (2 ms)
-
-
-104 tests complete
-Test duration: 16265 ms
-Leaks: No issues
+▶ store-init
+  ✔ load-store-plugin (115.347675ms)
+  ✔ clear-data (6.316542ms)
+✔ store-init (123.332382ms)
+▶ store-keyvalue
+  ✔ save-load-auto-id (24.379603ms)
+  ✔ save-load-given-id (20.841391ms)
+  ✔ remove (14.40381ms)
+✔ store-keyvalue (60.216006ms)
+▶ Basic Tests
+  ▶ Load
+    ✔ should load an entity qqq (3.364491ms)
+    ✔ should return null for non existing entity (2.438888ms)
+    ✔ should support filtering (2.287887ms)
+    ✔ should filter with AND (2.339768ms)
+    ✔ should filter with AND 2 (2.362448ms)
+    ✔ should support different attribute types (2.490409ms)
+    ✔ should not mix attributes from entity to query for filtering (2.259528ms)
+    ✔ should reload current entity if no query provided and id present (2.93173ms)
 ```
 
-The 104 tests take about 16 seconds: the groups wait for `seneca.ready`
+and, after every group, ends:
+
+```
+✔ Upserts (9431.203363ms)
+▶ Testing the merge option
+  ▶ merge:false as plugin option
+    ✔ should update an entity if id provided (133.02723ms)
+    ✔ should allow to merge during update with merge$: true (132.326187ms)
+  ✔ merge:false as plugin option (265.656139ms)
+  ✔ should allow to not merge during update with merge$: false (4.696335ms)
+✔ Testing the merge option (270.631755ms)
+ℹ tests 104
+ℹ suites 43
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17658.29932
+```
+
+The 104 tests take about 17 seconds: the groups wait for `seneca.ready`
 before clearing data, and Seneca waits a short interval each time so
 that pending messages can be queued.
 

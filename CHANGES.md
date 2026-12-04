@@ -23,20 +23,52 @@ of this release.
   tests are registered with a one argument function that returns a
   promise instead of a promisified two argument function, which
   node:test treats as callback style. @hapi/lab is required only when
-  no script is given. @hapi/code is now a regular dependency (it was
-  required at load time but listed as a development dependency).
+  no script is given.
 * A test function that returns a rejected promise before calling
   `done` fails the test instead of timing out.
 * Fixed a `beforeEach` hook in `upserttest` that registered the
   `clearDb` factory instead of a clearing hook.
 * `npm test` runs the suite again. It had been `echo fix-test` since
-  6.0.0. It now runs @hapi/lab 25 against @seneca/mem-store, then runs
+  6.0.0. It now runs the groups against @seneca/mem-store, then runs
   the documentation examples. Removed coveralls and `.travis.yml`.
 * Documentation reorganized under `docs/` (Diátaxis): a tutorial with a
   complete example store plugin, how-to guides, a reference for every
   function, setting, test group and fixture, and an explanation of the
   suite. The README is a landing page. The guide "Move a store's tests
   to Seneca 4" lists the changes a store's own tests need.
+* The groups assert with `node:assert/strict` in place of @hapi/code,
+  which is no longer a dependency (6.0.0 required it at load time but
+  listed it as a development dependency). `contain` is
+  `partialDeepStrictEqual`, `equal` on a string, number, boolean or
+  `typeof` is `equal`, and any other `equal` is `deepEqual`. The one
+  difference: `deepEqual` also compares prototypes, which @hapi/code
+  did not. That applies where both sides can be objects: `arr` and
+  `obj` in `should support different attribute types`,
+  `points_history` in `Upserts`, and ids compared with each other
+  (nothing changes for string ids). The chai assertions are unchanged.
+* @hapi/lab is still required only when no `settings.script` is given,
+  and is not declared as a dependency or a peer dependency. Without it
+  a group now throws `@seneca/store-test: settings.script is not set
+  and @hapi/lab is not installed: pass require('node:test') or a
+  @hapi/lab script as settings.script`, with the load error as `cause`.
+* The repository's own tests run on the Node.js test runner
+  (`node:test`). `test/store.test.js` runs the same 99 tests against
+  @seneca/mem-store, registered on a stand-in with the shape of a lab
+  script, so the stores that still pass a lab script stay covered.
+  `docs/examples/mem-store-node-test.js` runs them with the `node:test`
+  module. The tutorial's tiny-store test uses `node:test` instead of
+  lab, with the same 104 tests. Two new tests check the default lab
+  script, with `@hapi/lab` resolved to a fixture or to nothing.
+  `npm test` keeps the 80% coverage threshold as
+  `--test-coverage-lines=80` over `store-test.js` and `lib/`, counted
+  over the own tests and the tutorial's test. lab's lint (`-L`) and
+  leak detection are not replaced. @hapi/lab is removed from the
+  development dependencies. The repository has an `.nvmrc` that
+  selects Node.js 24.
+* Documentation: the README, the tutorial and the debugging guide use
+  `node:test` and show its output; the lab form is described next to
+  it. `node --test test/` is replaced by `node --test "test/*.test.js"`,
+  since Node.js 24 does not accept a directory there.
 
 
 ## 4.0.0

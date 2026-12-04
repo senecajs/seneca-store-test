@@ -36,7 +36,7 @@ With the Node.js test runner use `--test-name-pattern`, matched against
 test and suite names:
 
 ```sh
-node --test --test-name-pattern='Sorting' test/
+node --test --test-name-pattern='Sorting' "test/*.test.js"
 ```
 
 The titles are listed in [Test groups](../reference/test-groups.md).

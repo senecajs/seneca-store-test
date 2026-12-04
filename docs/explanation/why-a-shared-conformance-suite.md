@@ -80,7 +80,9 @@ in another process behind a transport.
   version 7.0.0 the wrapper that adapts the callback tests takes a
   single argument and returns a promise, which is also what `node:test`
   expects, so the `node:test` module can be passed directly and @hapi/lab
-  is only required when no script is given.
+  is only required when no script is given. The groups assert with
+  `node:assert/strict` (and chai), not @hapi/code, so nothing from the
+  hapi test tools is installed with the suite.
 * **A library, not a command.** The suite is a dependency of each
   store's own tests, called from the store's test file, so that it can
   share the file with store specific tests, use the store's connection

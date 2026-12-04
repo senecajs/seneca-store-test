@@ -5,18 +5,23 @@ store did something else.
 
 ## 1. Read the report
 
-@hapi/lab lists the failed tests at the end of the run, with the
-assertion message and the line in `store-test.js` where it was made:
+The test runner lists the failed tests at the end of the run, with the
+assertion (from `node:assert/strict`) and the line in `store-test.js`
+where it was made. With `node --test`:
 
 ```
-Failed tests:
+✖ failing tests:
 
-  1) store-init load-store-plugin:
+test at store-test.js:2891:13
+✖ load-store-plugin (116.330216ms)
+  AssertionError [ERR_ASSERTION]: has_plugin
 
-      has_plugin: Expected false to be true
+  false !== true
 
-      at /home/user/seneca-store-test/store-test.js:2920:66
+      at TestContext.<anonymous> (/home/user/seneca-store-test/store-test.js:2898:22)
 ```
+
+@hapi/lab lists the same assertion error under `Failed tests:`.
 
 Look the test up by its title in [Test groups](../reference/test-groups.md),
 which states what it asserts and what data it created
@@ -31,34 +36,38 @@ name to the plugin name.
 Most tests in `basictest`, `sorttest`, `limitstest` and `mergetest`
 assert inside the entity callback. When such an assertion fails, the
 error is thrown inside Seneca's action callback. Seneca logs it as an
-`act/ERR` entry and the test never calls `done`, so lab reports a
-timeout after its default 2000 ms:
+`act/ERR` entry and the test never calls `done`, so the test times out:
+with `node --test --test-timeout=2000`, or with lab after its default
+2000 ms (lab: `Timed out (2000ms) - ...`):
 
 ```
-216/jk/- ERROR	act/ERR/s	od/2o	cmd:save,sys:entity	{cmd:'save',q:{},sys:'	mem-store/entity_save/14
+446/oxie9l/- ERROR	act/ERR/s	yqndv3/arb9es	cmd:save,sys:entity	{cmd:'save',q:{},sys:'...	tiny-store/entity_save/14
 
 act_callback
 
-Error: Expected true to equal specified value: false
-    at internals.equal (node_modules/@hapi/code/lib/index.js:305:17)
-    at Seneca.<anonymous> (node_modules/@seneca/store-test/store-test.js:191:35)
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at SenecaInstance.<anonymous> (node_modules/@seneca/store-test/store-test.js:187:22)
     ...
     Action call arguments and location: {  cmd: 'save',  q: {},  sys: 'entity',  ent: Entity {    'entity$': '-/-/foo',    id: 'to-be-updated',    p1: 'z1',    p2: 'z2'  },  name: 'foo',  base: undefined,  zone: undefined}
 
-  merge:false as plugin option
-    ✖ 2) should update an entity if id provided
+▶ Testing the merge option
+  ▶ merge:false as plugin option
+    ✖ should update an entity if id provided (2130.36477ms)
 
-Failed tests:
+✖ failing tests:
 
-  2) Testing the merge option merge:false as plugin option should update an entity if id provided:
-
-      Timed out (2000ms) - Testing the merge option merge:false as plugin option should update an entity if id provided
+test at store-test.js:3110:9
+✖ should update an entity if id provided (2130.36477ms)
+  'test timed out after 2000ms'
 ```
 
 Read the `act/ERR` entry above the timeout: it has the assertion
-(`Expected true to equal specified value: false`, line 191 of
-`store-test.js`: `expect('p3' in foo1).to.equal(false)`) and the message
-that was being handled (a `save` of `to-be-updated` with `p1` and `p2`).
+(`true !== false`, line 187 of `store-test.js`:
+`NodeAssert.equal('p3' in foo1, false)`) and the message that was being
+handled (a `save` of `to-be-updated` with `p1` and `p2`).
 In this run `mergetest` was given an instance whose store still merged,
 so `p3` survived the save.
 
@@ -70,11 +79,12 @@ the test directly.
 ## 3. Run only that test
 
 ```sh
-npx lab -v -P test -g 'should update an entity if id provided'
+node --test --test-name-pattern='should update an entity if id provided' "test/*.test.js"
 ```
 
-`-g` matches the full title, section names included; with node:test use
-`--test-name-pattern`. See
+`--test-name-pattern` matches test and suite names. With lab use
+`npx lab -v -P test -g '<title>'`, where `-g` matches the full title,
+section names included. See
 [Run a subset of the groups](run-a-subset-of-the-groups.md).
 
 ## 4. Watch the messages
@@ -101,7 +111,7 @@ in the package) to see how it handles that case.
 
 | Symptom | Likely cause |
 | ------- | ------------ |
-| `Expected ... to be a string` on a generated id | Ids are numbers or ObjectIds; the entity `id` must be a string. |
+| `'number' !== 'string'` (or `'object'`) on a generated id | Ids are numbers or ObjectIds; the entity `id` must be a string. |
 | `should clear an attribute if = null` fails | `null` fields are dropped on save, or come back as `undefined`. Store `null`; ignore only `undefined`. |
 | `should support different attribute types` fails on `arr` or `obj` | Arrays and objects are not round tripped. A JSON string is accepted; anything else must deep equal. For `wen`, a `Date`, ISO string or timestamp is accepted. |
 | `should not save modifications to entity after save completes` fails | The store keeps a reference to the entity's data instead of a copy. |
@@ -112,5 +122,5 @@ in the package) to see how it handles that case.
 | `should return deleted entity if load$: true` fails | `remove$` does not reply with the removed entity when `load$` is true (and `all$` is not). |
 | `has no race condition - creates a single new entity` fails | Upserts are not atomic. Create a unique index on `users.email` in the test setup (see [Fixtures: Indexes](../reference/fixtures.md#indexes)). |
 | `entity matches on a private field` inserts nothing new | Fields ending in `$` were stored or used for matching. Ignore them. |
-| `mergetest` first test fails with `Expected true to equal specified value: false` | The `senecaMergeFalse` instance still merges. See [Test merge versus replace semantics](test-merge-versus-replace.md). |
+| `mergetest` first test fails with `true !== false` | The `senecaMergeFalse` instance still merges. See [Test merge versus replace semantics](test-merge-versus-replace.md). |
 | `load-store-plugin` fails on `has_plugin` | The plugin name differs from the definition function's name; see step 1. |

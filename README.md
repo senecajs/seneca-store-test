@@ -7,8 +7,9 @@ The standard test suite for Seneca entity store plugins. Every official
 store (@seneca/mem-store, the SQL and document stores) runs these tests
 to prove that it implements the entity store protocol the same way:
 ids, merging, sorting, skipping and limiting, removing and upserts. It
-works with Seneca 4 and @seneca/entity, and with @hapi/lab or the
-Node.js test runner. Seneca 3 stores keep `seneca-store-test` 6.0.0.
+works with Seneca 4 and @seneca/entity, and with the Node.js test
+runner (`node:test`) or @hapi/lab. Seneca 3 stores keep
+`seneca-store-test` 6.0.0.
 
 | ![Voxgig](https://www.voxgig.com/res/img/vgt01r.png) | This open source module is sponsored and supported by [Voxgig](https://www.voxgig.com). |
 |---|---|
@@ -21,26 +22,26 @@ Node.js test runner. Seneca 3 stores keep `seneca-store-test` 6.0.0.
 ## Install
 
 ```sh
-npm install --save-dev @seneca/store-test seneca@^4 @seneca/entity @hapi/lab
+npm install --save-dev @seneca/store-test seneca@^4 @seneca/entity
 ```
 
 Versions up to 6.0.0 were published as `seneca-store-test`; from 7.0.0
 the package is `@seneca/store-test`. It has the peer dependencies
 `seneca` `^4.0.0` and `@seneca/entity` `^29.0.0`, and needs Node.js 24
-or later. Your tests also need a test runner: `@hapi/lab`, or Node.js
-`node:test` with no extra package.
+or later. Your tests also need a test runner: Node.js `node:test`, with
+no extra package, or `@hapi/lab`, which you install yourself
+(`npm install --save-dev @hapi/lab`); @seneca/store-test does not
+depend on it.
 
 ## Quick Example
 
 In your store plugin's test file:
 
 ```js
+const test = require('node:test')
 const Seneca = require('seneca')
 const Shared = require('@seneca/store-test')
 const MyStore = require('..')
-
-const Lab = require('@hapi/lab')
-const lab = (exports.lab = Lab.script())
 
 function makeSeneca(store_opts = {}) {
   return Seneca()
@@ -51,25 +52,26 @@ function makeSeneca(store_opts = {}) {
 
 const seneca = makeSeneca()
 
-Shared.basictest({ seneca, script: lab })
-Shared.sorttest({ seneca, script: lab })
-Shared.limitstest({ seneca, script: lab })
-Shared.upserttest({ seneca, script: lab })
+Shared.basictest({ seneca, script: test })
+Shared.sorttest({ seneca, script: test })
+Shared.limitstest({ seneca, script: test })
+Shared.upserttest({ seneca, script: test })
 
 // Replace instead of merge on update: a separately configured instance.
 const seneca_replace = makeSeneca({ merge: false })
-Shared.mergetest({ senecaMergeFalse: seneca_replace, script: lab })
+Shared.mergetest({ senecaMergeFalse: seneca_replace, script: test })
 
 // Close the instances when the tests are done, passed or failed.
-lab.after(async () => {
+test.after(async () => {
   for (const instance of [seneca, seneca_replace]) {
     await new Promise((resolve) => instance.close(resolve))
   }
 })
 ```
 
-Run with `npx lab -v -P test`. With the Node.js test runner, pass
-`script: require('node:test')` instead and run `node --test test/`.
+Run with `node --test`. With @hapi/lab, pass a lab script instead
+(`const lab = (exports.lab = require('@hapi/lab').script())`, then
+`script: lab` and `lab.after`) and run `npx lab -v -P test`.
 
 ## More Examples
 
@@ -121,7 +123,7 @@ Full documentation: [docs/README.md](docs/README.md), with a
 | ------- | ------- |
 | [`seneca`](docs/reference/api.md#the-settings-object) | Instance with @seneca/entity and the store loaded. |
 | [`senecaMergeFalse`](docs/reference/api.md#the-settings-object) | Instance whose store replaces on update (`merge: false`). |
-| [`script`](docs/reference/api.md#the-settings-object) | A `@hapi/lab` script or the `node:test` module; default: a new lab script. |
+| [`script`](docs/reference/api.md#the-settings-object) | The `node:test` module or a `@hapi/lab` script; default: a new lab script, which needs `@hapi/lab` installed. |
 
 What every test asserts: [Test groups](docs/reference/test-groups.md).
 The data they use: [Fixtures](docs/reference/fixtures.md).
@@ -139,15 +141,28 @@ npm install
 npm test
 ```
 
-`npm test` runs the suite against @seneca/mem-store with @hapi/lab
-(including lint, leak detection and an 80% coverage threshold), then
-the documentation examples (`npm run test-examples`). It needs Node.js
-24 or later and the development dependencies `seneca` `^4.0.0`,
-`@seneca/entity` `^29.0.0` and `@seneca/mem-store` `^10.0.0`. The npm
-scripts use bash syntax; on Windows run them with Git Bash
-(`npm config set script-shell` to the path of `bash.exe`).
+The tests run on the Node.js test runner (`node:test`) with
+`node:assert/strict`. `npm test` runs:
 
-`npm run test-some -- 'Sorting'` runs the tests whose title matches.
+* `test/store.test.js`: the groups against @seneca/mem-store, registered
+  on a stand-in with the shape of a @hapi/lab script
+  (`test/lab-script.js`), as the stores that still pass a lab script do;
+* `test/default-script.test.js`: the default lab script, with
+  `@hapi/lab` replaced by a fixture, since it is not a dependency;
+* the tutorial's test, `docs/examples/tiny-store/test/tiny-store.test.js`,
+  with the `node:test` module as the script;
+
+with an 80% line coverage threshold over `store-test.js` and `lib/`,
+and then the documentation examples (`npm run test-examples`), among
+them `docs/examples/mem-store-node-test.js`, the groups against
+@seneca/mem-store with the `node:test` module. It needs Node.js 24 or
+later (`.nvmrc` selects 24) and the development dependencies `seneca`
+`^4.0.0`, `@seneca/entity` `^29.0.0` and `@seneca/mem-store`
+`^10.0.0`. The npm scripts use bash syntax; on Windows run them with Git
+Bash (`npm config set script-shell` to the path of `bash.exe`).
+
+`TEST_PATTERN='Sorting' npm run test-some` runs the tests whose names
+match, and `npm run coverage` also writes `test/lcov.info`.
 
 ## Background
 

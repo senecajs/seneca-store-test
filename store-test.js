@@ -3,19 +3,15 @@
 
 var Assert = require('chai').assert
 var Async = require('async')
-const Code = require('@hapi/code')
+const NodeAssert = require('node:assert/strict')
 const Nid = require('nid')
 
 var ExtendedTests = require('./lib/store-test-extended')
 
-const expect = Code.expect
-
 // The test groups register with the script in settings.script: a @hapi/lab
 // script, or the node:test module. @hapi/lab is only required when no
 // script is given, so that it is not needed with other runners.
-function make_script(settings) {
-  return settings.script || require('@hapi/lab').script()
-}
+const make_script = require('./lib/make-script')
 
 var bartemplate = {
   name$: 'bar',
@@ -63,9 +59,9 @@ var barverify = function (bar) {
   const expected_arr = [2, 3]
 
   if (isJsonMaybe(bar.arr)) {
-    expect(JSON.parse(bar.arr)).to.equal(expected_arr)
+    NodeAssert.deepEqual(JSON.parse(bar.arr), expected_arr)
   } else {
-    expect(bar.arr).to.equal(expected_arr)
+    NodeAssert.deepEqual(bar.arr, expected_arr)
   }
 
   const expected_obj = {
@@ -75,9 +71,9 @@ var barverify = function (bar) {
   }
 
   if (isJsonMaybe(bar.obj)) {
-    expect(JSON.parse(bar.obj)).to.equal(expected_obj)
+    NodeAssert.deepEqual(JSON.parse(bar.obj), expected_obj)
   } else {
-    expect(bar.obj).to.equal(expected_obj)
+    NodeAssert.deepEqual(bar.obj, expected_obj)
   }
 }
 
@@ -182,24 +178,24 @@ function mergetest(settings) {
         foo.save$(function (err, foo1) {
           Assert.isNull(err)
 
-          expect(foo1).to.contain({
+          NodeAssert.partialDeepStrictEqual(foo1, {
             id: 'to-be-updated',
             p1: 'z1',
             p2: 'z2',
           })
 
-          expect('p3' in foo1).to.equal(false)
+          NodeAssert.equal('p3' in foo1, false)
 
           foo1.load$(
             'to-be-updated',
             verify(done, function (foo2) {
-              expect(foo2).to.contain({
+              NodeAssert.partialDeepStrictEqual(foo2, {
                 id: 'to-be-updated',
                 p1: 'z1',
                 p2: 'z2',
               })
 
-              expect('p3' in foo2).to.equal(false)
+              NodeAssert.equal('p3' in foo2, false)
             }),
           )
         })
@@ -215,26 +211,26 @@ function mergetest(settings) {
         foo.save$({ merge$: true }, function (err, foo1) {
           Assert.isNull(err)
 
-          expect(foo1).to.contain({
+          NodeAssert.partialDeepStrictEqual(foo1, {
             id: 'to-be-updated',
             p1: 'z1',
             p2: 'z2',
             p3: 'v3',
           })
 
-          expect('merge$' in foo1).to.equal(false)
+          NodeAssert.equal('merge$' in foo1, false)
 
           foo1.load$(
             'to-be-updated',
             verify(done, function (foo2) {
-              expect(foo1).to.contain({
+              NodeAssert.partialDeepStrictEqual(foo1, {
                 id: 'to-be-updated',
                 p1: 'z1',
                 p2: 'z2',
                 p3: 'v3',
               })
 
-              expect('merge$' in foo1).to.equal(false)
+              NodeAssert.equal('merge$' in foo1, false)
             }),
           )
         })
@@ -250,24 +246,24 @@ function mergetest(settings) {
       foo.save$({ merge$: false }, function (err, foo1) {
         Assert.isNull(err)
 
-        expect(foo1).to.contain({
+        NodeAssert.partialDeepStrictEqual(foo1, {
           id: 'to-be-updated',
           p1: 'z1',
           p2: 'z2',
         })
 
-        expect(foo1.p3).to.satisfy((p3) => null == p3)
+        NodeAssert.ok(null == foo1.p3)
 
         foo1.load$(
           'to-be-updated',
           verify(done, function (foo2) {
-            expect(foo1).to.contain({
+            NodeAssert.partialDeepStrictEqual(foo1, {
               id: 'to-be-updated',
               p1: 'z1',
               p2: 'z2',
             })
 
-            expect(foo1.p3).to.satisfy((p3) => null == p3)
+            NodeAssert.ok(null == foo1.p3)
           }),
         )
       })
@@ -490,16 +486,16 @@ function basictest(settings) {
                 return done(err)
               }
 
-              expect(typeof foo1.id).to.equal('string')
+              NodeAssert.equal(typeof foo1.id, 'string')
 
               foo1.load$(
                 foo1.id,
                 verify(done, function (foo2) {
-                  expect(foo2).not.to.be.null()
-                  expect(foo2).not.to.be.undefined()
+                  NodeAssert.notEqual(foo2, null)
+                  NodeAssert.notEqual(foo2, undefined)
 
-                  expect(foo2.p1).to.equal('v1')
-                  expect(foo2.p2).to.equal('v2')
+                  NodeAssert.equal(foo2.p1, 'v1')
+                  NodeAssert.equal(foo2.p2, 'v2')
                 }),
               )
             })
@@ -515,16 +511,16 @@ function basictest(settings) {
                 return done(err)
               }
 
-              expect(typeof foo1.id).to.equal('string')
+              NodeAssert.equal(typeof foo1.id, 'string')
 
               foo1.load$(
                 foo1.id,
                 verify(done, function (foo2) {
-                  expect(foo2).not.to.be.null()
-                  expect(foo2).not.to.be.undefined()
+                  NodeAssert.notEqual(foo2, null)
+                  NodeAssert.notEqual(foo2, undefined)
 
-                  expect(foo2.p1).to.equal('v1')
-                  expect(foo2.p2).to.equal('v2')
+                  NodeAssert.equal(foo2.p1, 'v1')
+                  NodeAssert.equal(foo2.p2, 'v2')
                 }),
               )
             })
@@ -569,7 +565,7 @@ function basictest(settings) {
             return done(err)
           }
 
-          expect(out).to.contain({
+          NodeAssert.partialDeepStrictEqual(out, {
             id: 'product-to-be-updated',
             price: '1.95',
             label: 'lorem ipsum',
@@ -578,7 +574,7 @@ function basictest(settings) {
           return out.load$(
             'product-to-be-updated',
             verify(done, function (out) {
-              expect(out).to.contain({
+              NodeAssert.partialDeepStrictEqual(out, {
                 id: 'product-to-be-updated',
                 price: '1.95',
                 label: 'lorem ipsum',
@@ -597,16 +593,16 @@ function basictest(settings) {
                 return done(err)
               }
 
-              expect(typeof foo1.id).to.equal('string')
+              NodeAssert.equal(typeof foo1.id, 'string')
 
               foo1.load$(
                 foo1.id,
                 verify(done, function (foo2) {
-                  expect(foo2).not.to.be.null()
-                  expect(foo2).not.to.be.undefined()
+                  NodeAssert.notEqual(foo2, null)
+                  NodeAssert.notEqual(foo2, undefined)
 
-                  expect(foo2.p1).to.equal('v1')
-                  expect(foo2.p2).to.equal('v2')
+                  NodeAssert.equal(foo2.p1, 'v1')
+                  NodeAssert.equal(foo2.p2, 'v2')
                 }),
               )
             })
@@ -622,16 +618,16 @@ function basictest(settings) {
                 return done(err)
               }
 
-              expect(typeof foo1.id).to.equal('string')
+              NodeAssert.equal(typeof foo1.id, 'string')
 
               foo1.load$(
                 foo1.id,
                 verify(done, function (foo2) {
-                  expect(foo2).not.to.be.null()
-                  expect(foo2).not.to.be.undefined()
+                  NodeAssert.notEqual(foo2, null)
+                  NodeAssert.notEqual(foo2, undefined)
 
-                  expect(foo2.p1).to.equal('v1')
-                  expect(foo2.p2).to.equal('v2')
+                  NodeAssert.equal(foo2.p1, 'v1')
+                  NodeAssert.equal(foo2.p2, 'v2')
                 }),
               )
             })
@@ -757,15 +753,15 @@ function basictest(settings) {
               return done(err)
             }
 
-            expect(foo2.p1).to.equal(null)
-            expect(foo2.p2).to.equal('v2')
+            NodeAssert.equal(foo2.p1, null)
+            NodeAssert.equal(foo2.p2, 'v2')
 
             foo.load$(
               foo1.id,
               verify(done, function (foo3) {
-                expect(foo3).to.be.instanceof(Object)
-                expect(foo3.p1).to.equal(null)
-                expect(foo3.p2).to.equal('v2')
+                NodeAssert.ok(foo3 instanceof Object)
+                NodeAssert.equal(foo3.p1, null)
+                NodeAssert.equal(foo3.p2, 'v2')
               }),
             )
           })
@@ -1608,15 +1604,15 @@ function upserttest(settings) {
 
               players = sortBy(players, (x) => x.points)
 
-              expect(players.length).to.equal(2)
+              NodeAssert.equal(players.length, 2)
 
-              expect(players[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(players[0], {
                 id: id_of_bob,
                 username: 'bob',
                 points: 0,
               })
 
-              expect(players[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(players[1], {
                 id: id_of_richard,
                 username: 'richard',
                 points: 9999,
@@ -1637,15 +1633,15 @@ function upserttest(settings) {
         player.save$(
           { upsert$: ['username'] },
           verify(fin, function (out) {
-            expect(out.id).to.equal(id_of_richard)
-            expect(out.points_history).to.equal([37])
+            NodeAssert.deepEqual(out.id, id_of_richard)
+            NodeAssert.deepEqual(out.points_history, [37])
 
             // Now that the player is in the database, we modify
             // the original data.
             //
             out.points_history.push(43)
 
-            expect(player.points_history).to.equal([37])
+            NodeAssert.deepEqual(player.points_history, [37])
           }),
         )
       })
@@ -1723,16 +1719,16 @@ function upserttest(settings) {
 
               racers = sortBy(racers, (x) => x.points)
 
-              expect(racers.length).to.equal(2)
+              NodeAssert.equal(racers.length, 2)
 
-              expect(racers[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(racers[0], {
                 id: id_of_bob,
                 username: 'bob',
                 points: 20,
                 favorite_car: 'peugeot 307',
               })
 
-              expect(racers[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(racers[1], {
                 id: id_of_richard,
                 username: 'richard',
                 points: 37,
@@ -1802,14 +1798,14 @@ function upserttest(settings) {
                 return fin(err)
               }
 
-              expect(users.length).to.equal(1)
+              NodeAssert.equal(users.length, 1)
 
-              expect(users[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(users[0], {
                 email: 'elvis@no1.com',
                 username: 'theking',
               })
 
-              expect(users[0].id).not.to.equal(new_id)
+              NodeAssert.notDeepEqual(users[0].id, new_id)
 
               return fin()
             })
@@ -1865,15 +1861,15 @@ function upserttest(settings) {
 
               customers = sortBy(customers, (x) => x.credits)
 
-              expect(customers.length).to.equal(2)
+              NodeAssert.equal(customers.length, 2)
 
-              expect(customers[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(customers[0], {
                 first_name: 'richard',
                 last_name: 'sinatra',
                 credits: 0,
               })
 
-              expect(customers[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(customers[1], {
                 first_name: 'richard',
                 last_name: 'gear',
                 credits: 1234,
@@ -1929,20 +1925,20 @@ function upserttest(settings) {
 
               products = sortBy(products, (x) => x.label)
 
-              expect(products.length).to.equal(2)
+              NodeAssert.equal(products.length, 2)
 
-              expect(products[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[0], {
                 id: id_of_macchiato,
                 label: 'a macchiato espressionado',
                 price: '3.40',
               })
 
-              expect(products[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[1], {
                 label: 'b toothbrush',
                 price: '3.40',
               })
 
-              expect(products[1].id).not.to.equal(id_of_macchiato)
+              NodeAssert.notDeepEqual(products[1].id, id_of_macchiato)
 
               return fin()
             })
@@ -1971,11 +1967,11 @@ function upserttest(settings) {
                 return fin(err)
               }
 
-              expect(users.length).to.equal(1)
+              NodeAssert.equal(users.length, 1)
 
               const user = users[0]
 
-              expect(user.id).to.equal(new_id)
+              NodeAssert.deepEqual(user.id, new_id)
 
               return fin()
             })
@@ -2014,15 +2010,15 @@ function upserttest(settings) {
 
               customers = sortBy(customers, (x) => x.credits)
 
-              expect(customers.length).to.equal(2)
+              NodeAssert.equal(customers.length, 2)
 
-              expect(customers[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(customers[0], {
                 first_name: 'frank',
                 last_name: 'sinatra',
                 credits: 5,
               })
 
-              expect(customers[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(customers[1], {
                 first_name: 'frank',
                 last_name: 'nixon',
                 credits: 7,
@@ -2078,9 +2074,9 @@ function upserttest(settings) {
               return fin(err)
             }
 
-            expect(users.length).to.equal(1)
+            NodeAssert.equal(users.length, 1)
 
-            expect(users[0]).to.contain({
+            NodeAssert.partialDeepStrictEqual(users[0], {
               username: 'jimihendrix',
               email: 'jimi@experience.com',
             })
@@ -2128,14 +2124,14 @@ function upserttest(settings) {
 
               products = sortBy(products, (x) => x.label)
 
-              expect(products.length).to.equal(2)
+              NodeAssert.equal(products.length, 2)
 
-              expect(products[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[0], {
                 label: 'a new toothbrush',
                 price: '5.95',
               })
 
-              expect(products[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[1], {
                 label: 'toothbrush',
                 price: '3.95',
               })
@@ -2179,9 +2175,9 @@ function upserttest(settings) {
                 return fin(err)
               }
 
-              expect(products.length).to.equal(1)
+              NodeAssert.equal(products.length, 1)
 
-              expect(products[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[0], {
                 label: 'toothbrush',
                 price: '5.95',
               })
@@ -2219,14 +2215,14 @@ function upserttest(settings) {
 
               products = sortBy(products, (x) => x.label)
 
-              expect(products.length).to.equal(2)
+              NodeAssert.equal(products.length, 2)
 
-              expect(products[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[0], {
                 label: 'banana',
                 price: '3.95',
               })
 
-              expect(products[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[1], {
                 label: 'toothbrush',
                 price: '3.95',
               })
@@ -2264,9 +2260,9 @@ function upserttest(settings) {
 
               products = sortBy(products, (x) => x.price)
 
-              expect(products.length).to.equal(2)
+              NodeAssert.equal(products.length, 2)
 
-              expect(products[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[0], {
                 // NOTE: Seneca is stripping out fields
                 // with a value of `undefined` in a document.
                 //
@@ -2275,7 +2271,7 @@ function upserttest(settings) {
                 price: '3.95',
               })
 
-              expect(products[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[1], {
                 // NOTE: Seneca is stripping out fields
                 // with a value of `undefined` in a document.
                 //
@@ -2315,14 +2311,14 @@ function upserttest(settings) {
 
               products = sortBy(products, (x) => x.label || '')
 
-              expect(products.length).to.equal(2)
+              NodeAssert.equal(products.length, 2)
 
-              expect(products[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[0], {
                 label: null,
                 price: '3.40',
               })
 
-              expect(products[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[1], {
                 label: 'a toothbrush',
                 price: '3.40',
               })
@@ -2360,14 +2356,14 @@ function upserttest(settings) {
 
               products = sortBy(products, (x) => x.price)
 
-              expect(products.length).to.equal(2)
+              NodeAssert.equal(products.length, 2)
 
-              expect(products[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[0], {
                 label: null,
                 price: '2.95',
               })
 
-              expect(products[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[1], {
                 label: 'a toothbrush',
                 price: '3.40',
               })
@@ -2420,14 +2416,14 @@ function upserttest(settings) {
 
               players = sortBy(players, (x) => x.points)
 
-              expect(players.length).to.equal(2)
+              NodeAssert.equal(players.length, 2)
 
-              expect(players[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(players[0], {
                 username: 'bob',
                 points: 1000,
               })
 
-              expect(players[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(players[1], {
                 id: id_of_richard,
                 username: 'richard',
                 points: 9999,
@@ -2453,7 +2449,7 @@ function upserttest(settings) {
                 return fin(err)
               }
 
-              expect(player).to.contain({
+              NodeAssert.partialDeepStrictEqual(player, {
                 id: id_of_richard,
                 username: 'richard',
                 points: 9999,
@@ -2498,17 +2494,17 @@ function upserttest(settings) {
 
               users = sortBy(users, (x) => x.username)
 
-              expect(users.length).to.equal(2)
+              NodeAssert.equal(users.length, 2)
 
-              expect(users[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(users[0], {
                 id: some_id,
                 username: 'jim',
                 email: 'jhendrix@example.com',
               })
 
-              expect(users[1].id).not.to.equal(some_id)
+              NodeAssert.notDeepEqual(users[1].id, some_id)
 
-              expect(users[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(users[1], {
                 username: 'richard',
                 email: 'rr@example.com',
               })
@@ -2537,7 +2533,7 @@ function upserttest(settings) {
                 return fin(err)
               }
 
-              expect(user).to.contain({
+              NodeAssert.partialDeepStrictEqual(user, {
                 id: some_id,
                 username: 'jim',
                 email: 'jhendrix@example.com',
@@ -2591,14 +2587,14 @@ function upserttest(settings) {
 
               players = sortBy(players, (x) => x.points)
 
-              expect(players.length).to.equal(2)
+              NodeAssert.equal(players.length, 2)
 
-              expect(players[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(players[0], {
                 username: 'bob',
                 points: 1000,
               })
 
-              expect(players[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(players[1], {
                 id: id_of_richard,
                 username: 'richard',
                 points: 9999,
@@ -2624,7 +2620,7 @@ function upserttest(settings) {
                 return fin(err)
               }
 
-              expect(player).to.contain({
+              NodeAssert.partialDeepStrictEqual(player, {
                 id: id_of_richard,
                 username: 'richard',
                 points: 9999,
@@ -2669,16 +2665,16 @@ function upserttest(settings) {
 
               users = sortBy(users, (x) => x.email)
 
-              expect(users.length).to.equal(2)
+              NodeAssert.equal(users.length, 2)
 
-              expect(users[0].id).not.to.equal(some_id)
+              NodeAssert.notDeepEqual(users[0].id, some_id)
 
-              expect(users[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(users[0], {
                 username: 'richard',
                 email: 'rr@example.com',
               })
 
-              expect(users[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(users[1], {
                 id: some_id,
                 username: 'richard',
                 email: 'rr@voxgig.com',
@@ -2708,7 +2704,7 @@ function upserttest(settings) {
                 return fin(err)
               }
 
-              expect(user).to.contain({
+              NodeAssert.partialDeepStrictEqual(user, {
                 id: some_id,
                 username: 'richard',
                 email: 'rr@voxgig.com',
@@ -2766,14 +2762,14 @@ function upserttest(settings) {
 
               products = sortBy(products, (x) => x.price)
 
-              expect(products.length).to.equal(2)
+              NodeAssert.equal(products.length, 2)
 
-              expect(products[0]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[0], {
                 label: 'a macchiato espressionado',
                 price: '3.95',
               })
 
-              expect(products[1]).to.contain({
+              NodeAssert.partialDeepStrictEqual(products[1], {
                 label: 'capuccino',
                 price: '7.99',
               })
@@ -2800,13 +2796,13 @@ function upserttest(settings) {
 
         const foos = sortBy(await foo_ent.list$(), (foo) => foo.x)
 
-        expect(f01.id).not.to.equal(f02.id)
-        expect(f01.id).to.equal(f03.id)
+        NodeAssert.notDeepEqual(f01.id, f02.id)
+        NodeAssert.deepEqual(f01.id, f03.id)
 
-        expect(foos.length).to.equal(2)
+        NodeAssert.equal(foos.length, 2)
 
-        expect(foos[0]).to.contain({ x: 1, y: 55 })
-        expect(foos[1]).to.contain({ x: 2, y: 33 })
+        NodeAssert.partialDeepStrictEqual(foos[0], { x: 1, y: 55 })
+        NodeAssert.partialDeepStrictEqual(foos[1], { x: 2, y: 33 })
 
         return fin()
       })
@@ -2893,13 +2889,13 @@ module.exports = {
       // NOTE: pass require to Seneca instance
       lab.describe('store-init', () => {
         lab.it('load-store-plugin', async () => {
-          expect(opts.name).string()
+          NodeAssert.equal(typeof opts.name, 'string')
 
           let seneca = opts.seneca
           seneca.use('..', opts.options)
           await seneca.ready()
 
-          expect(seneca.has_plugin(opts.name), 'has_plugin').true()
+          NodeAssert.equal(seneca.has_plugin(opts.name), true, 'has_plugin')
         })
 
         lab.it('clear-data', async () => {
@@ -2909,7 +2905,7 @@ module.exports = {
           await ent0.remove$({ all$: true })
 
           let list = await ent0.list$()
-          expect(list.length, 'empty-list').equal(0)
+          NodeAssert.equal(list.length, 0, 'empty-list')
         })
       })
     },
@@ -2922,51 +2918,75 @@ module.exports = {
 
           // load non-existent
           let n0 = await ent0.make$().load$('not-an-id')
-          expect(n0, 'not-exists').not.exists()
+          NodeAssert.ok(null == n0, 'not-exists')
 
           // basic save and load for single entity
           let a0 = await ent0.make$({ a: 0 }).save$()
           let a0o = await ent0.make$().load$(a0.id)
-          expect(a0 === ent0, 'new object').false()
-          expect(a0o === ent0, 'new object').false()
-          expect(a0o === a0, 'new object').false()
-          expect(a0.id, 'same id').equal(a0o.id)
-          expect(a0.a, 'same field').equal(a0o.a)
+          NodeAssert.notEqual(a0, ent0, 'new object')
+          NodeAssert.notEqual(a0o, ent0, 'new object')
+          NodeAssert.notEqual(a0o, a0, 'new object')
+          NodeAssert.deepEqual(a0.id, a0o.id, 'same id')
+          NodeAssert.deepEqual(a0.a, a0o.a, 'same field')
 
           // basic save and load for another entity
           let a1 = await ent0.make$({ a: 1 }).save$()
           let a1o = await ent0.make$().load$(a1.id)
-          expect(a1 === ent0, 'new object').false()
-          expect(a1o === ent0, 'new object').false()
-          expect(a1o === a1, 'new object').false()
-          expect(a1o !== a0o, 'different object').true()
-          expect(a1.id, 'same id').equal(a1o.id)
-          expect(a1.a, 'same field').equal(a1o.a)
-          expect(a1.id, 'different ids').not.equal(a0.id)
+          NodeAssert.notEqual(a1, ent0, 'new object')
+          NodeAssert.notEqual(a1o, ent0, 'new object')
+          NodeAssert.notEqual(a1o, a1, 'new object')
+          NodeAssert.notEqual(a1o, a0o, 'different object')
+          NodeAssert.deepEqual(a1.id, a1o.id, 'same id')
+          NodeAssert.deepEqual(a1.a, a1o.a, 'same field')
+          NodeAssert.notDeepEqual(a1.id, a0.id, 'different ids')
 
           // basic update
           let a0u = await a0o.data$({ a: 10, b: 'b0' }).save$()
-          expect(a0u.data$(), 'update data').includes({ a: 10, b: 'b0' })
-          expect(a0u.id, 'same id').equal(a0.id)
+          NodeAssert.partialDeepStrictEqual(
+            a0u.data$(),
+            { a: 10, b: 'b0' },
+            'update data',
+          )
+          NodeAssert.deepEqual(a0u.id, a0.id, 'same id')
           let a0uo = await ent0.make$().load$(a0.id)
-          expect(a0uo.data$(), 'update data').includes({ a: 10, b: 'b0' })
-          expect(a0uo.id, 'same id').equal(a0.id)
+          NodeAssert.partialDeepStrictEqual(
+            a0uo.data$(),
+            { a: 10, b: 'b0' },
+            'update data',
+          )
+          NodeAssert.deepEqual(a0uo.id, a0.id, 'same id')
 
           // basic update on another entity
           let a1u = await a1o.data$({ a: 11, b: 'b1' }).save$()
-          expect(a1u.data$(), 'update data').includes({ a: 11, b: 'b1' })
-          expect(a1u.id, 'same id').equal(a1.id)
+          NodeAssert.partialDeepStrictEqual(
+            a1u.data$(),
+            { a: 11, b: 'b1' },
+            'update data',
+          )
+          NodeAssert.deepEqual(a1u.id, a1.id, 'same id')
           let a1uo = await ent0.make$().load$(a1.id)
-          expect(a1uo.data$(), 'update data').includes({ a: 11, b: 'b1' })
-          expect(a1uo.id, 'same id').equal(a1.id)
+          NodeAssert.partialDeepStrictEqual(
+            a1uo.data$(),
+            { a: 11, b: 'b1' },
+            'update data',
+          )
+          NodeAssert.deepEqual(a1uo.id, a1.id, 'same id')
 
           // sanity
           n0 = await ent0.make$().load$('not-an-id')
-          expect(n0, 'not-exists').not.exists()
+          NodeAssert.ok(null == n0, 'not-exists')
           let a0s = await ent0.make$().load$(a0.id)
-          expect(a0s.data$(), 'expected data').contains({ a: 10, b: 'b0' })
+          NodeAssert.partialDeepStrictEqual(
+            a0s.data$(),
+            { a: 10, b: 'b0' },
+            'expected data',
+          )
           let a1s = await ent0.make$().load$(a1.id)
-          expect(a1s.data$(), 'expected data').contains({ a: 11, b: 'b1' })
+          NodeAssert.partialDeepStrictEqual(
+            a1s.data$(),
+            { a: 11, b: 'b1' },
+            'expected data',
+          )
         })
 
         lab.it('save-load-given-id', async () => {
@@ -2975,49 +2995,73 @@ module.exports = {
 
           // load non-existent
           let n0 = await ent0.make$().load$('not-an-id')
-          expect(n0, 'not-exists').not.exists()
+          NodeAssert.ok(null == n0, 'not-exists')
 
           let id0 = Nid()
           let id1 = Nid()
 
           let b0 = await ent0.make$({ id$: id0, b: 0 }).save$()
           let b0o = await ent0.make$().load$(id0)
-          expect(b0 === ent0, 'new object').false()
-          expect(b0o === ent0, 'new object').false()
-          expect(b0o === b0, 'new object').false()
-          expect(b0.b, 'same field').equal(b0o.b)
+          NodeAssert.notEqual(b0, ent0, 'new object')
+          NodeAssert.notEqual(b0o, ent0, 'new object')
+          NodeAssert.notEqual(b0o, b0, 'new object')
+          NodeAssert.deepEqual(b0.b, b0o.b, 'same field')
 
           let b1 = await ent0.make$({ id$: id1, b: 1 }).save$()
           let b1o = await ent0.make$().load$(id1)
-          expect(b1 === ent0, 'new object').false()
-          expect(b1o === ent0, 'new object').false()
-          expect(b1o === b1, 'new object').false()
-          expect(b1o !== b0o, 'different object').true()
-          expect(b1.b, 'same field').equal(b1o.b)
+          NodeAssert.notEqual(b1, ent0, 'new object')
+          NodeAssert.notEqual(b1o, ent0, 'new object')
+          NodeAssert.notEqual(b1o, b1, 'new object')
+          NodeAssert.notEqual(b1o, b0o, 'different object')
+          NodeAssert.deepEqual(b1.b, b1o.b, 'same field')
 
           // basic update
           let b0u = await b0o.data$({ b: 10, c: 'c0' }).save$()
-          expect(b0u.data$(), 'update data').includes({ b: 10, c: 'c0' })
-          expect(b0u.id, 'same id').equal(b0.id)
+          NodeAssert.partialDeepStrictEqual(
+            b0u.data$(),
+            { b: 10, c: 'c0' },
+            'update data',
+          )
+          NodeAssert.deepEqual(b0u.id, b0.id, 'same id')
           let b0uo = await ent0.make$().load$(b0.id)
-          expect(b0uo.data$(), 'update data').includes({ b: 10, c: 'c0' })
-          expect(b0uo.id, 'same id').equal(b0.id)
+          NodeAssert.partialDeepStrictEqual(
+            b0uo.data$(),
+            { b: 10, c: 'c0' },
+            'update data',
+          )
+          NodeAssert.deepEqual(b0uo.id, b0.id, 'same id')
 
           // basic update on another entity
           let b1u = await b1o.data$({ b: 11, c: 'c1' }).save$()
-          expect(b1u.data$(), 'update data').includes({ b: 11, c: 'c1' })
-          expect(b1u.id, 'same id').equal(b1.id)
+          NodeAssert.partialDeepStrictEqual(
+            b1u.data$(),
+            { b: 11, c: 'c1' },
+            'update data',
+          )
+          NodeAssert.deepEqual(b1u.id, b1.id, 'same id')
           let b1uo = await ent0.make$().load$(b1.id)
-          expect(b1uo.data$(), 'update data').includes({ b: 11, c: 'c1' })
-          expect(b1uo.id, 'same id').equal(b1.id)
+          NodeAssert.partialDeepStrictEqual(
+            b1uo.data$(),
+            { b: 11, c: 'c1' },
+            'update data',
+          )
+          NodeAssert.deepEqual(b1uo.id, b1.id, 'same id')
 
           // sanity
           n0 = await ent0.make$().load$('not-an-id')
-          expect(n0, 'not-exists').not.exists()
+          NodeAssert.ok(null == n0, 'not-exists')
           let b0s = await ent0.make$().load$(b0.id)
-          expect(b0s.data$(), 'expected data').contains({ b: 10, c: 'c0' })
+          NodeAssert.partialDeepStrictEqual(
+            b0s.data$(),
+            { b: 10, c: 'c0' },
+            'expected data',
+          )
           let b1s = await ent0.make$().load$(b1.id)
-          expect(b1s.data$(), 'expected data').contains({ b: 11, c: 'c1' })
+          NodeAssert.partialDeepStrictEqual(
+            b1s.data$(),
+            { b: 11, c: 'c1' },
+            'expected data',
+          )
         })
 
         lab.it('remove', async () => {
@@ -3026,24 +3070,24 @@ module.exports = {
 
           let c0 = await ent0.make$({ c: 0 }).save$()
           let c0o = await ent0.make$().load$(c0.id)
-          expect(c0o.id).equals(c0.id)
+          NodeAssert.deepEqual(c0o.id, c0.id)
 
           let c1 = await ent0.make$({ c: 1 }).save$()
           let c1o = await ent0.make$().load$(c1.id)
-          expect(c1o.id).equals(c1.id)
+          NodeAssert.deepEqual(c1o.id, c1.id)
 
           // should be idempotent
           await ent0.make$().remove$(c0o.id)
           await ent0.make$().remove$(c0o.id)
 
           let c0r = await ent0.make$().load$(c0.id)
-          expect(c0r).not.exist()
+          NodeAssert.ok(null == c0r)
 
           let c1r = await ent0.make$().load$(c1.id)
-          expect(c1r).exist()
-          expect(c1r.id).equal(c1o.id)
-          expect(c1r.c).equal(c1o.c)
-          expect(c1r.c).equal(c1.c)
+          NodeAssert.ok(null != c1r)
+          NodeAssert.deepEqual(c1r.id, c1o.id)
+          NodeAssert.deepEqual(c1r.c, c1o.c)
+          NodeAssert.deepEqual(c1r.c, c1.c)
         })
       })
     },
