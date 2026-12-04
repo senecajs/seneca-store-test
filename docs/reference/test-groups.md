@@ -96,7 +96,7 @@ Data before each test: `foo1`, `foo2` and the bar entity.
 
 | Test | Asserts |
 | ---- | ------- |
-| `should prived direct access to the driver` | `native$()` replies with a truthy value (the driver, client or connection). |
+| `should prived direct access to the driver` | `native$()` replies with a truthy value (the driver, client or connection). If that value has a `release` method, as a client checked out of a pool does, the test calls it, so the store can close its pool. |
 
 ## Sorting
 
