@@ -50,7 +50,6 @@
   ],
   "dependencies": {
     "async": "3.2.5",
-    "chai": "4.3.7",
     "nid": "2.0.1"
   },
   "peerDependencies": {

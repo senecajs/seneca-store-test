@@ -69,7 +69,9 @@ stored record on update instead of merging into it. See
 Registers the `Sql support` group, 2 tests, for stores that accept a SQL
 string, or an array of a SQL string and parameters, in the `native$`
 query qualifier. The store must have a `products` table with `label`
-and `price` columns. Needs `settings.seneca`.
+and `price` columns. `price` must be a text or decimal column, which
+returns its value as a string: the tests save the numbers `200` and
+`100` and expect `'200'` and `'100'`. Needs `settings.seneca`.
 
 ## extended(settings)
 

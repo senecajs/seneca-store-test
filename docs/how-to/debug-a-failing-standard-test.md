@@ -12,13 +12,13 @@ where it was made. With `node --test`:
 ```
 ✖ failing tests:
 
-test at store-test.js:2891:13
+test at store-test.js:2908:13
 ✖ load-store-plugin (116.330216ms)
   AssertionError [ERR_ASSERTION]: has_plugin
 
   false !== true
 
-      at TestContext.<anonymous> (/home/user/seneca-store-test/store-test.js:2898:22)
+      at TestContext.<anonymous> (/home/user/seneca-store-test/store-test.js:2915:22)
 ```
 
 @hapi/lab lists the same assertion error under `Failed tests:`.
@@ -49,7 +49,7 @@ AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 
 true !== false
 
-    at SenecaInstance.<anonymous> (node_modules/@seneca/store-test/store-test.js:187:22)
+    at SenecaInstance.<anonymous> (node_modules/@seneca/store-test/store-test.js:186:22)
     ...
     Action call arguments and location: {  cmd: 'save',  q: {},  sys: 'entity',  ent: Entity {    'entity$': '-/-/foo',    id: 'to-be-updated',    p1: 'z1',    p2: 'z2'  },  name: 'foo',  base: undefined,  zone: undefined}
 
@@ -59,13 +59,13 @@ true !== false
 
 ✖ failing tests:
 
-test at store-test.js:3110:9
+test at store-test.js:3127:9
 ✖ should update an entity if id provided (2130.36477ms)
   'test timed out after 2000ms'
 ```
 
 Read the `act/ERR` entry above the timeout: it has the assertion
-(`true !== false`, line 187 of `store-test.js`:
+(`true !== false`, line 186 of `store-test.js`:
 `NodeAssert.equal('p3' in foo1, false)`) and the message that was being
 handled (a `save` of `to-be-updated` with `p1` and `p2`).
 In this run `mergetest` was given an instance whose store still merged,
@@ -112,6 +112,9 @@ in the package) to see how it handles that case.
 | Symptom | Likely cause |
 | ------- | ------------ |
 | `'number' !== 'string'` (or `'object'`) on a generated id | Ids are numbers or ObjectIds; the entity `id` must be a string. |
+| `0 !== false`, `'11' !== 11` or `'33.33' !== 33.33` in `should support different attribute types` or a list test of the bar entity | The store returns a value with another type than it was saved with. The checks are strict: return numbers as numbers and booleans as booleans. A MySQL `BOOLEAN` column is a `TINYINT`, which the driver returns as `0` or `1`: convert it. |
+| `100 !== '100'` in `Sql support` | `products.price` must be a text or decimal column, which returns a string. `sqltest` expects `'100'` and `'200'`. |
+| `The expression evaluated to a falsy value` for `NodeAssert.ok(null == res[0].p3)` (or `res[1]`) in a `should support opaque ids` test | A field that was never set must be `null` or absent. Any other value, such as `''`, fails. |
 | `should clear an attribute if = null` fails | `null` fields are dropped on save, or come back as `undefined`. Store `null`; ignore only `undefined`. |
 | `should support different attribute types` fails on `arr` or `obj` | Arrays and objects are not round tripped. A JSON string is accepted; anything else must deep equal. For `wen`, a `Date`, ISO string or timestamp is accepted. |
 | `should not save modifications to entity after save completes` fails | The store keeps a reference to the entity's data instead of a copy. |

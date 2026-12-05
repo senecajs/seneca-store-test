@@ -70,7 +70,7 @@ documented.
 | Save directives tested: `id$`, `merge$`, `upsert$` | [Test groups: Basic Tests](reference/test-groups.md#basic-tests), [Upserts](reference/test-groups.md#upserts), [merge](reference/test-groups.md#testing-the-merge-option) | [Test merge versus replace semantics](how-to/test-merge-versus-replace.md) |
 | Extended operators: `ne$`, `eq$`, `gte$`, `gt$`, `lte$`, `lt$`, `in$`, `nin$`, `or$`, `and$` | [Test groups: Sql extended support](reference/test-groups.md#sql-extended-support) | |
 | Seneca 4 (`ready`, errors, close, plugin names, options) | [Explanation: Seneca 4](explanation/why-a-shared-conformance-suite.md#seneca-4) | [Move a store's tests to Seneca 4](how-to/move-to-seneca-4.md) |
-| Dependencies: `@hapi/code` (always), `@hapi/lab` (only without a script), `chai`, `async`, `nid`; peers `seneca` `^4.0.0` and `@seneca/entity` `^29.0.0` | [The settings object](reference/api.md#the-settings-object) | [Move a store's tests to Seneca 4](how-to/move-to-seneca-4.md), [Run the standard tests with node:test](how-to/run-with-node-test.md) |
+| Dependencies: `async`, `nid`, and `@hapi/lab` only without a script; checks with the built-in `node:assert/strict`; peers `seneca` `^4.0.0` and `@seneca/entity` `^29.0.0` | [The settings object](reference/api.md#the-settings-object) | [Move a store's tests to Seneca 4](how-to/move-to-seneca-4.md), [Run the standard tests with node:test](how-to/run-with-node-test.md) |
 
 ## Other documents
 

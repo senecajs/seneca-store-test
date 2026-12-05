@@ -81,8 +81,17 @@ in another process behind a transport.
   single argument and returns a promise, which is also what `node:test`
   expects, so the `node:test` module can be passed directly and @hapi/lab
   is only required when no script is given. The groups assert with
-  `node:assert/strict` (and chai), not @hapi/code, so nothing from the
-  hapi test tools is installed with the suite.
+  `node:assert/strict` only, not @hapi/code or chai, so no assertion
+  library is installed with the suite.
+* **Strict checks.** Values are compared with strict equality, so a
+  store must return each value with the type it was saved with: a
+  number as a number, `false` as `false`, not `0`. Where correct stores
+  legitimately differ, a check accepts exactly the values they return:
+  a JSON string for `arr` and `obj`, any representation of the time for
+  `wen`, `null` or no field for a field that was never set, and a
+  string for a SQL store's `products.price`. Before 7.0.0, most checks
+  used chai's loose `equal`, which let `'11'` pass for `11` and `0` for
+  `false`.
 * **A library, not a command.** The suite is a dependency of each
   store's own tests, called from the store's test file, so that it can
   share the file with store specific tests, use the store's connection

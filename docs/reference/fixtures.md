@@ -10,7 +10,7 @@ collections needs one for every type listed here.
 | ------------ | ----------- | ------ |
 | `foo` (`-/-/foo`) | `p1`, `p2`, `p3`, `int_arr`, `x`, `y` | `basictest`, `sorttest`, `limitstest`, `upserttest` (happy path), `mergetest` |
 | `zen/moon/bar` | the [bar template](#the-bar-template) fields and `mark` | `basictest` |
-| `products` | `label`, `price` (a string such as `'3.40'`, or a number in `sqltest`) | `basictest`, `upserttest`, `sqltest` |
+| `products` | `label`, `price` (saved as a string such as `'3.40'`, or as a number in `sqltest`; a SQL store needs a text or decimal column, which returns a string) | `basictest`, `upserttest`, `sqltest` |
 | `players` | `username`, `points`, `points_history` | `upserttest` |
 | `racers` | `username`, `points`, `favorite_car` | `upserttest` |
 | `users` | `username`, `email` | `upserttest` |
@@ -42,7 +42,9 @@ several tests assert `typeof id === 'string'`.
 
 `barverify(bar)` asserts:
 
-* `str`, `int`, `dec` and `bol` are equal to the template values.
+* `str`, `int`, `dec` and `bol` are strictly equal to the template
+  values, type included: `'aaa'`, the numbers `11` and `33.33`, and
+  `false`. A number returned as a string, or `0` for `false`, fails.
 * `new Date(bar.wen)` has the template's time: a `Date`, an ISO string
   or a millisecond timestamp all pass.
 * `arr` and `obj` deep equal the template values. A string value is
