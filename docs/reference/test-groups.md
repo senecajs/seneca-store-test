@@ -1,6 +1,8 @@
 # Test groups
 
 Every test in every group, with the behaviour it asserts of the store.
+The checks use `node:assert/strict`: a value must be equal and of the
+same type, so `'11'` does not pass for `11`, nor `0` for `false`.
 The names are the exact test titles, so you can run one test with
 `lab -g '<title>'` (see [Run a subset of the groups](../how-to/run-a-subset-of-the-groups.md)).
 The data each group creates is described in [Fixtures](fixtures.md).
@@ -71,9 +73,9 @@ Data (once): `foo1`, `foo2` and the bar entity as in `Load`.
 | `should list entities by integer property` | `list$({ int: 11 })` on `zen/moon/bar` returns the bar entity. |
 | `should list entities by string property` | `list$({ p2: 'z2' })` returns `[foo2]`. |
 | `should list entities by two properties` | `list$({ p2: 'z2', p1: 'v2' })` returns `[foo2]`. |
-| `should support opaque ids (array)` | `list$(['foo1', 'foo2'])` returns both, in any order. |
-| `should support opaque ids (single id)` | `list$(['foo2'])` returns `[foo2]`. |
-| `should support opaque ids (string)` | `list$('foo2')` returns `[foo2]`: a string query is an id (the store receives the string). |
+| `should support opaque ids (array)` | `list$(['foo1', 'foo2'])` returns both, in any order. `foo2` has `p3` `null` (a SQL column) or no `p3`. |
+| `should support opaque ids (single id)` | `list$(['foo2'])` returns `[foo2]`, with `p3` `null` or absent. |
+| `should support opaque ids (string)` | `list$('foo2')` returns `[foo2]`, with `p3` `null` or absent: a string query is an id (the store receives the string). |
 | `should filter with AND` | `list$({ p2: 'z2', p1: 'v1' })` returns `[]`. |
 | `should not mix attributes from entity to query for filtering` | With `p1 = 'v1'` on the query entity, `list$({ p2: 'z2' })` returns `[foo2]`. |
 
@@ -203,8 +205,13 @@ and `pear 100` (`label`, `price`).
 
 | Test | Asserts |
 | ---- | ------- |
-| `should accept a string query` | `list$({ native$: 'SELECT * FROM products ORDER BY price' })` returns 2 entities with `entity$` `-/-/products`: pear 100, then apple 200. |
-| `should accept and array with query and parameters` | `list$({ native$: ['SELECT * FROM products WHERE price >= ? AND price <= ?', 0, 150] })` returns `[pear]`. |
+| `should accept a string query` | `list$({ native$: 'SELECT * FROM products ORDER BY price' })` returns 2 entities with `entity$` `-/-/products`: pear with `price` `'100'`, then apple with `'200'`. |
+| `should accept and array with query and parameters` | `list$({ native$: ['SELECT * FROM products WHERE price >= ? AND price <= ?', 0, 150] })` returns `[pear]`, with `price` `'100'`. |
+
+The prices are saved as numbers and expected as strings: a SQL store
+keeps `products.price` in a text or decimal column (`basictest` and
+`upserttest` save and expect strings such as `'1.95'`), and the driver
+returns such a column as a string.
 
 ## Sql extended support
 

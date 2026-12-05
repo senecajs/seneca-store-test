@@ -126,7 +126,10 @@ Full documentation: [docs/README.md](docs/README.md), with a
 | [`script`](docs/reference/api.md#the-settings-object) | The `node:test` module or a `@hapi/lab` script; default: a new lab script, which needs `@hapi/lab` installed. |
 
 What every test asserts: [Test groups](docs/reference/test-groups.md).
-The data they use: [Fixtures](docs/reference/fixtures.md).
+The data they use: [Fixtures](docs/reference/fixtures.md). The checks
+use `node:assert/strict`, so a store must return each value with the
+type it was saved with: `'11'` does not pass for `11`, nor `0` for
+`false`.
 
 ## Contributing
 

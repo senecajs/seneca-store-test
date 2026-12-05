@@ -134,5 +134,13 @@ causes a `SENECA_DEP_*` warning. There is no Seneca 3 run to keep: test
 on Node.js 24 or later with the `seneca` development dependency
 `^4.0.0`.
 
+The checks in version 7 are strict (`node:assert/strict`). Version 6
+compared many values with chai's loose `equal`, so a store that returns
+`0` for `false` or `'11'` for `11` passed there and fails now. Return
+each value with the type it was saved with. A field that was never set
+may be `null` or absent, and `sqltest` expects the `products.price`
+values as strings. See
+[Debug a failing standard test](debug-a-failing-standard-test.md#common-causes).
+
 The [Seneca 4 migration guide](https://github.com/senecajs/seneca/blob/main/docs/how-to/migrate-from-seneca-3.md)
 lists every change between the two versions.
