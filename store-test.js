@@ -1,7 +1,6 @@
 /* Copyright (c) 2014-2021 Richard Rodger, MIT License */
 'use strict'
 
-var Assert = require('chai').assert
 var Async = require('async')
 const NodeAssert = require('node:assert/strict')
 const Nid = require('nid')
@@ -32,15 +31,15 @@ var bartemplate = {
 }
 
 var barverify = function (bar) {
-  Assert.equal(bar.str, 'aaa')
-  Assert.equal(bar.int, 11)
-  Assert.equal(bar.dec, 33.33)
-  Assert.equal(bar.bol, false)
+  NodeAssert.equal(bar.str, 'aaa')
+  NodeAssert.equal(bar.int, 11)
+  NodeAssert.equal(bar.dec, 33.33)
+  NodeAssert.equal(bar.bol, false)
 
   const base_date = new Date(2020, 1, 1)
   const areDatesEqual = (d1, d2) => d1.getTime() === d2.getTime()
 
-  Assert(
+  NodeAssert.ok(
     areDatesEqual(new Date(bar.wen), base_date),
     'Expected bar.wen to be either a Unix timestamp, date ISO string or a Date.',
   )
@@ -176,7 +175,7 @@ function mergetest(settings) {
         foo.p2 = 'z2'
 
         foo.save$(function (err, foo1) {
-          Assert.isNull(err)
+          NodeAssert.equal(err, null)
 
           NodeAssert.partialDeepStrictEqual(foo1, {
             id: 'to-be-updated',
@@ -209,7 +208,7 @@ function mergetest(settings) {
         foo.p3 = 'v3'
 
         foo.save$({ merge$: true }, function (err, foo1) {
-          Assert.isNull(err)
+          NodeAssert.equal(err, null)
 
           NodeAssert.partialDeepStrictEqual(foo1, {
             id: 'to-be-updated',
@@ -244,7 +243,7 @@ function mergetest(settings) {
       foo.p2 = 'z2'
 
       foo.save$({ merge$: false }, function (err, foo1) {
-        Assert.isNull(err)
+        NodeAssert.equal(err, null)
 
         NodeAssert.partialDeepStrictEqual(foo1, {
           id: 'to-be-updated',
@@ -306,9 +305,9 @@ function basictest(settings) {
         foo.load$(
           'foo1',
           verify(done, function (foo1) {
-            Assert.isNotNull(foo1)
-            Assert.equal(foo1.id, 'foo1')
-            Assert.equal(foo1.p1, 'v1')
+            NodeAssert.notEqual(foo1, null)
+            NodeAssert.equal(foo1.id, 'foo1')
+            NodeAssert.equal(foo1.p1, 'v1')
           }),
         )
       })
@@ -318,7 +317,7 @@ function basictest(settings) {
         foo.load$(
           'does-not-exist-at-all-at-all',
           verify(done, function (out) {
-            Assert.isNull(out)
+            NodeAssert.equal(out, null)
           }),
         )
       })
@@ -328,10 +327,10 @@ function basictest(settings) {
         foo.load$(
           { p1: 'v2' },
           verify(done, function (foo1) {
-            Assert.isNotNull(foo1)
-            Assert.equal(foo1.id, 'foo2')
-            Assert.equal(foo1.p1, 'v2')
-            Assert.equal(foo1.p2, 'z2')
+            NodeAssert.notEqual(foo1, null)
+            NodeAssert.equal(foo1.id, 'foo2')
+            NodeAssert.equal(foo1.p1, 'v2')
+            NodeAssert.equal(foo1.p2, 'z2')
           }),
         )
       })
@@ -341,10 +340,10 @@ function basictest(settings) {
         foo.load$(
           { p1: 'v2', p2: 'z2' },
           verify(done, function (foo1) {
-            Assert.isNotNull(foo1)
-            Assert.equal(foo1.id, 'foo2')
-            Assert.equal(foo1.p1, 'v2')
-            Assert.equal(foo1.p2, 'z2')
+            NodeAssert.notEqual(foo1, null)
+            NodeAssert.equal(foo1.id, 'foo2')
+            NodeAssert.equal(foo1.p1, 'v2')
+            NodeAssert.equal(foo1.p2, 'z2')
           }),
         )
       })
@@ -354,7 +353,7 @@ function basictest(settings) {
         foo.load$(
           { p1: 'v2', p2: 'a' },
           verify(done, function (foo1) {
-            Assert.isNull(foo1)
+            NodeAssert.equal(foo1, null)
           }),
         )
       })
@@ -365,8 +364,8 @@ function basictest(settings) {
         bar.load$(
           { str: 'aaa' },
           verify(done, function (bar1) {
-            Assert.isNotNull(bar1)
-            Assert.isNotNull(bar1.id)
+            NodeAssert.notEqual(bar1, null)
+            NodeAssert.notEqual(bar1.id, null)
             barverify(bar1)
           }),
         )
@@ -378,10 +377,10 @@ function basictest(settings) {
         foo.load$(
           { p2: 'z2' },
           verify(done, function (foo1) {
-            Assert.ok(foo1)
-            Assert.equal(foo1.id, 'foo2')
-            Assert.equal(foo1.p1, 'v2')
-            Assert.equal(foo1.p2, 'z2')
+            NodeAssert.ok(foo1)
+            NodeAssert.equal(foo1.id, 'foo2')
+            NodeAssert.equal(foo1.p1, 'v2')
+            NodeAssert.equal(foo1.p2, 'z2')
           }),
         )
       })
@@ -391,10 +390,10 @@ function basictest(settings) {
         foo.id = 'foo2'
         foo.load$(
           verify(done, function (foo1) {
-            Assert.ok(foo1)
-            Assert.equal(foo1.id, 'foo2')
-            Assert.equal(foo1.p1, 'v2')
-            Assert.equal(foo1.p2, 'z2')
+            NodeAssert.ok(foo1)
+            NodeAssert.equal(foo1.id, 'foo2')
+            NodeAssert.equal(foo1.p1, 'v2')
+            NodeAssert.equal(foo1.p2, 'z2')
           }),
         )
       })
@@ -404,7 +403,7 @@ function basictest(settings) {
         foo.p1 = 'v2'
         foo.load$(
           verify(done, function (foo1) {
-            Assert.notOk(foo1)
+            NodeAssert.ok(!foo1)
           }),
         )
       })
@@ -439,16 +438,16 @@ function basictest(settings) {
         foo.p2 = 'v2'
 
         foo.save$(function (err, foo1) {
-          Assert.isNull(err)
-          Assert.isNotNull(foo1.id)
+          NodeAssert.equal(err, null)
+          NodeAssert.notEqual(foo1.id, null)
 
           foo1.load$(
             foo1.id,
             verify(done, function (foo2) {
-              Assert.isNotNull(foo2)
-              Assert.equal(foo2.id, foo1.id)
-              Assert.equal(foo2.p1, 'v1')
-              Assert.equal(foo2.p2, 'v2')
+              NodeAssert.notEqual(foo2, null)
+              NodeAssert.equal(foo2.id, foo1.id)
+              NodeAssert.equal(foo2.p1, 'v1')
+              NodeAssert.equal(foo2.p2, 'v2')
             }),
           )
         })
@@ -461,17 +460,17 @@ function basictest(settings) {
         foo.p2 = 'v2'
 
         foo.save$(function (err, foo1) {
-          Assert.isNull(err)
-          Assert.isNotNull(foo1.id)
-          Assert.equal(foo1.id, 'existing')
+          NodeAssert.equal(err, null)
+          NodeAssert.notEqual(foo1.id, null)
+          NodeAssert.equal(foo1.id, 'existing')
 
           foo1.load$(
             'existing',
             verify(done, function (foo2) {
-              Assert.isNotNull(foo2)
-              Assert.equal(foo2.id, 'existing')
-              Assert.equal(foo2.p1, 'v1')
-              Assert.equal(foo2.p2, 'v2')
+              NodeAssert.notEqual(foo2, null)
+              NodeAssert.equal(foo2.id, 'existing')
+              NodeAssert.equal(foo2.p1, 'v1')
+              NodeAssert.equal(foo2.p2, 'v2')
             }),
           )
         })
@@ -535,21 +534,21 @@ function basictest(settings) {
         foo.p3 = 'v3'
 
         foo.save$(function (err, foo1) {
-          Assert.isNull(err)
-          Assert.isNotNull(foo1.id)
-          Assert.equal(foo1.id, 'to-be-updated')
-          Assert.equal(foo1.p1, 'z1')
-          Assert.equal(foo1.p2, 'z2')
-          Assert.equal(foo1.p3, 'v3')
+          NodeAssert.equal(err, null)
+          NodeAssert.notEqual(foo1.id, null)
+          NodeAssert.equal(foo1.id, 'to-be-updated')
+          NodeAssert.equal(foo1.p1, 'z1')
+          NodeAssert.equal(foo1.p2, 'z2')
+          NodeAssert.equal(foo1.p3, 'v3')
 
           foo1.load$(
             'to-be-updated',
             verify(done, function (foo2) {
-              Assert.isNotNull(foo2)
-              Assert.equal(foo2.id, 'to-be-updated')
-              Assert.equal(foo2.p1, 'z1')
-              Assert.equal(foo2.p2, 'z2')
-              Assert.equal(foo2.p3, 'v3')
+              NodeAssert.notEqual(foo2, null)
+              NodeAssert.equal(foo2.id, 'to-be-updated')
+              NodeAssert.equal(foo2.p1, 'z1')
+              NodeAssert.equal(foo2.p2, 'z2')
+              NodeAssert.equal(foo2.p3, 'v3')
             }),
           )
         })
@@ -642,21 +641,21 @@ function basictest(settings) {
         foo.p3 = 'z3'
 
         foo.save$(function (err, foo1) {
-          Assert.isNull(err)
-          Assert.isNotNull(foo1.id)
-          Assert.equal(foo1.id, 'will-be-inserted')
-          Assert.equal(foo1.p1, 'z1')
-          Assert.equal(foo1.p2, 'z2')
-          Assert.equal(foo1.p3, 'z3')
+          NodeAssert.equal(err, null)
+          NodeAssert.notEqual(foo1.id, null)
+          NodeAssert.equal(foo1.id, 'will-be-inserted')
+          NodeAssert.equal(foo1.p1, 'z1')
+          NodeAssert.equal(foo1.p2, 'z2')
+          NodeAssert.equal(foo1.p3, 'z3')
 
           foo1.load$(
             'will-be-inserted',
             verify(done, function (foo2) {
-              Assert.isNotNull(foo2)
-              Assert.equal(foo2.id, 'will-be-inserted')
-              Assert.equal(foo2.p1, 'z1')
-              Assert.equal(foo2.p2, 'z2')
-              Assert.equal(foo2.p3, 'z3')
+              NodeAssert.notEqual(foo2, null)
+              NodeAssert.equal(foo2.id, 'will-be-inserted')
+              NodeAssert.equal(foo2.p1, 'z1')
+              NodeAssert.equal(foo2.p2, 'z2')
+              NodeAssert.equal(foo2.p3, 'z3')
             }),
           )
         })
@@ -667,19 +666,19 @@ function basictest(settings) {
         var mark = (bar.mark = Math.random().toString())
 
         bar.save$(function (err, bar) {
-          Assert.isNull(err)
-          Assert.isNotNull(bar)
-          Assert.isNotNull(bar.id)
+          NodeAssert.equal(err, null)
+          NodeAssert.notEqual(bar, null)
+          NodeAssert.notEqual(bar.id, null)
           barverify(bar)
-          Assert.equal(bar.mark, mark)
+          NodeAssert.equal(bar.mark, mark)
 
           bar.load$(
             bar.id,
             verify(done, function (bar1) {
-              Assert.isNotNull(bar1)
-              Assert.equal(bar1.id, bar.id)
+              NodeAssert.notEqual(bar1, null)
+              NodeAssert.equal(bar1.id, bar.id)
               barverify(bar1)
-              Assert.equal(bar1.mark, mark)
+              NodeAssert.equal(bar1.mark, mark)
             }),
           )
         })
@@ -690,18 +689,18 @@ function basictest(settings) {
         foo.p2 = 'v2'
 
         foo.save$(function (err, foo1) {
-          Assert.isNull(err)
-          Assert.isNotNull(foo1.id)
-          Assert.equal(foo1.p2, 'v2')
+          NodeAssert.equal(err, null)
+          NodeAssert.notEqual(foo1.id, null)
+          NodeAssert.equal(foo1.p2, 'v2')
 
           foo.load$(
             foo1.id,
             verify(done, function (foo2) {
-              Assert.isNotNull(foo2)
-              Assert.equal(foo2.id, foo1.id)
-              Assert.equal(foo2.p2, 'v2')
-              Assert.notOk(foo2.p1)
-              Assert.notOk(foo2.p3)
+              NodeAssert.notEqual(foo2, null)
+              NodeAssert.equal(foo2.id, foo1.id)
+              NodeAssert.equal(foo2.p2, 'v2')
+              NodeAssert.ok(!foo2.p1)
+              NodeAssert.ok(!foo2.p3)
             }),
           )
         })
@@ -712,10 +711,10 @@ function basictest(settings) {
         foo.int_arr = [37]
         foo.save$(
           verify(done, function (foo1) {
-            Assert.deepEqual(foo1.int_arr, [37])
+            NodeAssert.deepEqual(foo1.int_arr, [37])
             // now that foo is in the database, modify the original data
             foo.int_arr.push(43)
-            Assert.deepEqual(foo1.int_arr, [37])
+            NodeAssert.deepEqual(foo1.int_arr, [37])
           }),
         )
       })
@@ -725,10 +724,10 @@ function basictest(settings) {
         foo.int_arr = [37]
         foo.save$(
           verify(done, function (foo1) {
-            Assert.deepEqual(foo1.int_arr, [37])
+            NodeAssert.deepEqual(foo1.int_arr, [37])
             // now that foo is in the database, modify the original data
             foo1.int_arr.push(43)
-            Assert.deepEqual(foo.int_arr, [37])
+            NodeAssert.deepEqual(foo.int_arr, [37])
           }),
         )
       })
@@ -791,7 +790,7 @@ function basictest(settings) {
         bar.list$(
           {},
           verify(done, function (res) {
-            Assert.lengthOf(res, 1)
+            NodeAssert.equal(res.length, 1)
             barverify(res[0])
           }),
         )
@@ -802,7 +801,7 @@ function basictest(settings) {
         foo.list$(
           {},
           verify(done, function (res) {
-            Assert.lengthOf(res, 2)
+            NodeAssert.equal(res.length, 2)
           }),
         )
       })
@@ -811,7 +810,7 @@ function basictest(settings) {
         var foo = si.make('foo')
         foo.list$(
           verify(done, function (res) {
-            Assert.lengthOf(res, 2)
+            NodeAssert.equal(res.length, 2)
           }),
         )
       })
@@ -821,10 +820,10 @@ function basictest(settings) {
         foo.list$(
           { id: 'foo1' },
           verify(done, function (res) {
-            Assert.lengthOf(res, 1)
-            Assert.equal(res[0].p1, 'v1')
-            Assert.notOk(res[0].p2)
-            Assert.notOk(res[0].p3)
+            NodeAssert.equal(res.length, 1)
+            NodeAssert.equal(res[0].p1, 'v1')
+            NodeAssert.ok(!res[0].p2)
+            NodeAssert.ok(!res[0].p3)
           }),
         )
       })
@@ -834,7 +833,7 @@ function basictest(settings) {
         bar.list$(
           { int: bartemplate.int },
           verify(done, function (res) {
-            Assert.lengthOf(res, 1)
+            NodeAssert.equal(res.length, 1)
             barverify(res[0])
           }),
         )
@@ -845,9 +844,9 @@ function basictest(settings) {
         foo.list$(
           { p2: 'z2' },
           verify(done, function (res) {
-            Assert.lengthOf(res, 1)
-            Assert.equal(res[0].p1, 'v2')
-            Assert.equal(res[0].p2, 'z2')
+            NodeAssert.equal(res.length, 1)
+            NodeAssert.equal(res[0].p1, 'v2')
+            NodeAssert.equal(res[0].p2, 'z2')
           }),
         )
       })
@@ -857,9 +856,9 @@ function basictest(settings) {
         foo.list$(
           { p2: 'z2', p1: 'v2' },
           verify(done, function (res) {
-            Assert.lengthOf(res, 1)
-            Assert.equal(res[0].p1, 'v2')
-            Assert.equal(res[0].p2, 'z2')
+            NodeAssert.equal(res.length, 1)
+            NodeAssert.equal(res[0].p1, 'v2')
+            NodeAssert.equal(res[0].p2, 'z2')
           }),
         )
       })
@@ -869,7 +868,7 @@ function basictest(settings) {
         foo.list$(
           ['foo1', 'foo2'],
           verify(done, function (res) {
-            Assert.lengthOf(res, 2)
+            NodeAssert.equal(res.length, 2)
 
             // Order is not guaranteed.
             if ('v2' === res[0].p1) {
@@ -878,12 +877,14 @@ function basictest(settings) {
               res[1] = res0
             }
 
-            Assert.equal(res[0].p1, 'v1')
-            Assert.notOk(res[0].p2)
-            Assert.notOk(res[0].p3)
-            Assert.equal(res[1].p1, 'v2')
-            Assert.equal(res[1].p2, 'z2')
-            Assert.equal(res[1].p3)
+            NodeAssert.equal(res[0].p1, 'v1')
+            NodeAssert.ok(!res[0].p2)
+            NodeAssert.ok(!res[0].p3)
+            NodeAssert.equal(res[1].p1, 'v2')
+            NodeAssert.equal(res[1].p2, 'z2')
+            // p3 was never set. A SQL store replies null for the empty
+            // column, a document store has no field: both are correct.
+            NodeAssert.ok(null == res[1].p3)
           }),
         )
       })
@@ -893,10 +894,12 @@ function basictest(settings) {
         foo.list$(
           ['foo2'],
           verify(done, function (res) {
-            Assert.lengthOf(res, 1)
-            Assert.equal(res[0].p1, 'v2')
-            Assert.equal(res[0].p2, 'z2')
-            Assert.equal(res[0].p3)
+            NodeAssert.equal(res.length, 1)
+            NodeAssert.equal(res[0].p1, 'v2')
+            NodeAssert.equal(res[0].p2, 'z2')
+            // p3 was never set. A SQL store replies null for the empty
+            // column, a document store has no field: both are correct.
+            NodeAssert.ok(null == res[0].p3)
           }),
         )
       })
@@ -906,10 +909,12 @@ function basictest(settings) {
         foo.list$(
           'foo2',
           verify(done, function (res) {
-            Assert.lengthOf(res, 1)
-            Assert.equal(res[0].p1, 'v2')
-            Assert.equal(res[0].p2, 'z2')
-            Assert.equal(res[0].p3)
+            NodeAssert.equal(res.length, 1)
+            NodeAssert.equal(res[0].p1, 'v2')
+            NodeAssert.equal(res[0].p2, 'z2')
+            // p3 was never set. A SQL store replies null for the empty
+            // column, a document store has no field: both are correct.
+            NodeAssert.ok(null == res[0].p3)
           }),
         )
       })
@@ -919,7 +924,7 @@ function basictest(settings) {
         foo.list$(
           { p2: 'z2', p1: 'v1' },
           verify(done, function (res) {
-            Assert.lengthOf(res, 0)
+            NodeAssert.equal(res.length, 0)
           }),
         )
       })
@@ -930,10 +935,10 @@ function basictest(settings) {
         foo.list$(
           { p2: 'z2' },
           verify(done, function (res) {
-            Assert.lengthOf(res, 1)
-            Assert.equal(res[0].id, 'foo2')
-            Assert.equal(res[0].p1, 'v2')
-            Assert.equal(res[0].p2, 'z2')
+            NodeAssert.equal(res.length, 1)
+            NodeAssert.equal(res[0].id, 'foo2')
+            NodeAssert.equal(res[0].p1, 'v2')
+            NodeAssert.equal(res[0].p2, 'z2')
           }),
         )
       })
@@ -959,12 +964,12 @@ function basictest(settings) {
       it('should delete only an entity', function (done) {
         var foo = si.make('foo')
         foo.remove$('foo1', function (err, res) {
-          Assert.isNull(err)
+          NodeAssert.equal(err, null)
 
           foo.list$(
             {},
             verify(done, function (res) {
-              Assert.lengthOf(res, 1)
+              NodeAssert.equal(res.length, 1)
             }),
           )
         })
@@ -973,13 +978,13 @@ function basictest(settings) {
       it('should delete all entities if all$ = true', function (done) {
         var foo = si.make('foo')
         foo.remove$({ all$: true }, function (err, res) {
-          Assert.isNull(err)
-          Assert.notOk(res)
+          NodeAssert.equal(err, null)
+          NodeAssert.ok(!res)
 
           foo.list$(
             {},
             verify(done, function (res) {
-              Assert.lengthOf(res, 0)
+              NodeAssert.equal(res.length, 0)
             }),
           )
         })
@@ -988,13 +993,13 @@ function basictest(settings) {
       it('should delete an entity by property', function (done) {
         var foo = si.make('foo')
         foo.remove$({ p1: 'v1' }, function (err, res) {
-          Assert.isNull(err)
+          NodeAssert.equal(err, null)
 
           foo.list$(
             {},
             verify(done, function (res) {
-              Assert.lengthOf(res, 1)
-              Assert.equal('v2', res[0].p1)
+              NodeAssert.equal(res.length, 1)
+              NodeAssert.equal(res[0].p1, 'v2')
             }),
           )
         })
@@ -1003,12 +1008,12 @@ function basictest(settings) {
       it('should delete entities filtered by AND', function (done) {
         var foo = si.make('foo')
         foo.remove$({ p1: 'v1', p2: 'z2' }, function (err) {
-          Assert.isNull(err)
+          NodeAssert.equal(err, null)
 
           foo.list$(
             {},
             verify(done, function (res) {
-              Assert.lengthOf(res, 2)
+              NodeAssert.equal(res.length, 2)
             }),
           )
         })
@@ -1019,9 +1024,9 @@ function basictest(settings) {
         foo.remove$(
           { p1: 'v2', load$: true },
           verify(done, function (res) {
-            Assert.ok(res)
-            Assert.equal(res.p1, 'v2')
-            Assert.equal(res.p2, 'z2')
+            NodeAssert.ok(res)
+            NodeAssert.equal(res.p1, 'v2')
+            NodeAssert.equal(res.p2, 'z2')
           }),
         )
       })
@@ -1031,7 +1036,7 @@ function basictest(settings) {
         foo.remove$(
           { all$: true, load$: true },
           verify(done, function (res) {
-            Assert.notOk(res)
+            NodeAssert.ok(!res)
           }),
         )
       })
@@ -1046,8 +1051,8 @@ function basictest(settings) {
 
           foo.list$(
             verify(done, function (res) {
-              Assert.lengthOf(res, 1)
-              Assert.equal(res[0].id, 'foo2')
+              NodeAssert.equal(res.length, 1)
+              NodeAssert.equal(res[0].id, 'foo2')
             }),
           )
         })
@@ -1066,8 +1071,8 @@ function basictest(settings) {
             foo.list$(
               {},
               verify(done, function (res) {
-                Assert.lengthOf(res, 1)
-                Assert.equal(res[0].id, 'foo1')
+                NodeAssert.equal(res.length, 1)
+                NodeAssert.equal(res[0].id, 'foo1')
               }),
             )
           })
@@ -1080,7 +1085,7 @@ function basictest(settings) {
         var foo = si.make('foo')
         foo.native$(
           verify(done, function (driver) {
-            Assert.ok(driver)
+            NodeAssert.ok(driver)
 
             // A store may hand out a client checked out of its pool, as
             // @seneca/postgres-store does. Return it, or closing the store
@@ -1124,8 +1129,8 @@ function sorttest(settings) {
         cl.load$(
           { sort$: { p1: 1 } },
           verify(done, function (foo) {
-            Assert.ok(foo)
-            Assert.equal(foo.p1, 'v1')
+            NodeAssert.ok(foo)
+            NodeAssert.equal(foo.p1, 'v1')
           }),
         )
       })
@@ -1135,8 +1140,8 @@ function sorttest(settings) {
         cl.load$(
           { sort$: { p1: -1 } },
           verify(done, function (foo) {
-            Assert.ok(foo)
-            Assert.equal(foo.p1, 'v3')
+            NodeAssert.ok(foo)
+            NodeAssert.equal(foo.p1, 'v3')
           }),
         )
       })
@@ -1148,10 +1153,10 @@ function sorttest(settings) {
         cl.list$(
           { sort$: { p1: 1 } },
           verify(done, function (lst) {
-            Assert.lengthOf(lst, 3)
-            Assert.equal(lst[0].p1, 'v1')
-            Assert.equal(lst[1].p1, 'v2')
-            Assert.equal(lst[2].p1, 'v3')
+            NodeAssert.equal(lst.length, 3)
+            NodeAssert.equal(lst[0].p1, 'v1')
+            NodeAssert.equal(lst[1].p1, 'v2')
+            NodeAssert.equal(lst[2].p1, 'v3')
           }),
         )
       })
@@ -1161,10 +1166,10 @@ function sorttest(settings) {
         cl.list$(
           { sort$: { p1: -1 } },
           verify(done, function (lst) {
-            Assert.lengthOf(lst, 3)
-            Assert.equal(lst[0].p1, 'v3')
-            Assert.equal(lst[1].p1, 'v2')
-            Assert.equal(lst[2].p1, 'v1')
+            NodeAssert.equal(lst.length, 3)
+            NodeAssert.equal(lst[0].p1, 'v3')
+            NodeAssert.equal(lst[1].p1, 'v2')
+            NodeAssert.equal(lst[2].p1, 'v1')
           }),
         )
       })
@@ -1181,9 +1186,9 @@ function sorttest(settings) {
           cl.list$(
             { sort$: { p1: 1 } },
             verify(done, function (lst) {
-              Assert.equal(lst.length, 2)
-              Assert.equal(lst[0].p1, 'v2')
-              Assert.equal(lst[1].p1, 'v3')
+              NodeAssert.equal(lst.length, 2)
+              NodeAssert.equal(lst[0].p1, 'v2')
+              NodeAssert.equal(lst[1].p1, 'v3')
             }),
           )
         })
@@ -1199,9 +1204,9 @@ function sorttest(settings) {
           cl.list$(
             { sort$: { p1: 1 } },
             verify(done, function (lst) {
-              Assert.equal(lst.length, 2)
-              Assert.equal(lst[0].p1, 'v1')
-              Assert.equal(lst[1].p1, 'v2')
+              NodeAssert.equal(lst.length, 2)
+              NodeAssert.equal(lst[0].p1, 'v1')
+              NodeAssert.equal(lst[1].p1, 'v2')
             }),
           )
         })
@@ -1238,7 +1243,7 @@ function limitstest(settings) {
       cl.list$(
         {},
         verify(done, function (lst) {
-          Assert.lengthOf(lst, 3)
+          NodeAssert.equal(lst.length, 3)
         }),
       )
     })
@@ -1249,8 +1254,8 @@ function limitstest(settings) {
         cl.load$(
           { skip$: 1, sort$: { p1: 1 } },
           verify(done, function (foo) {
-            Assert.ok(foo)
-            Assert.equal(foo.p1, 'v2')
+            NodeAssert.ok(foo)
+            NodeAssert.equal(foo.p1, 'v2')
           }),
         )
       })
@@ -1260,7 +1265,7 @@ function limitstest(settings) {
         cl.load$(
           { skip$: 3 },
           verify(done, function (foo) {
-            Assert.notOk(foo)
+            NodeAssert.ok(!foo)
           }),
         )
       })
@@ -1270,8 +1275,8 @@ function limitstest(settings) {
         cl.load$(
           { limit$: 2, sort$: { p1: 1 } },
           verify(done, function (foo) {
-            Assert.ok(foo)
-            Assert.equal(foo.p1, 'v1')
+            NodeAssert.ok(foo)
+            NodeAssert.equal(foo.p1, 'v1')
           }),
         )
       })
@@ -1281,8 +1286,8 @@ function limitstest(settings) {
         cl.load$(
           { skip$: -1, sort$: { p1: 1 } },
           verify(done, function (foo) {
-            Assert.ok(foo)
-            Assert.equal(foo.p1, 'v1')
+            NodeAssert.ok(foo)
+            NodeAssert.equal(foo.p1, 'v1')
           }),
         )
       })
@@ -1292,8 +1297,8 @@ function limitstest(settings) {
         cl.load$(
           { limit$: -1, sort$: { p1: 1 } },
           verify(done, function (foo) {
-            Assert.ok(foo)
-            Assert.equal(foo.p1, 'v1')
+            NodeAssert.ok(foo)
+            NodeAssert.equal(foo.p1, 'v1')
           }),
         )
       })
@@ -1303,8 +1308,8 @@ function limitstest(settings) {
         cl.load$(
           { limit$: 'A', skip$: 'B', sort$: { p1: 1 } },
           verify(done, function (foo) {
-            Assert.ok(foo)
-            Assert.equal(foo.p1, 'v1')
+            NodeAssert.ok(foo)
+            NodeAssert.equal(foo.p1, 'v1')
           }),
         )
       })
@@ -1316,8 +1321,8 @@ function limitstest(settings) {
         cl.list$(
           { limit$: 1, skip$: 1, sort$: { p1: 1 } },
           verify(done, function (lst) {
-            Assert.lengthOf(lst, 1)
-            Assert.equal(lst[0].p1, 'v2')
+            NodeAssert.equal(lst.length, 1)
+            NodeAssert.equal(lst[0].p1, 'v2')
           }),
         )
       })
@@ -1327,7 +1332,7 @@ function limitstest(settings) {
         cl.list$(
           { limit$: 2, skip$: 3 },
           verify(done, function (lst) {
-            Assert.lengthOf(lst, 0)
+            NodeAssert.equal(lst.length, 0)
           }),
         )
       })
@@ -1337,8 +1342,8 @@ function limitstest(settings) {
         cl.list$(
           { limit$: 5, skip$: 2, sort$: { p1: 1 } },
           verify(done, function (lst) {
-            Assert.lengthOf(lst, 1)
-            Assert.equal(lst[0].p1, 'v3')
+            NodeAssert.equal(lst.length, 1)
+            NodeAssert.equal(lst[0].p1, 'v3')
           }),
         )
       })
@@ -1348,10 +1353,10 @@ function limitstest(settings) {
         cl.list$(
           { skip$: -1, sort$: { p1: 1 } },
           verify(done, function (lst) {
-            Assert.lengthOf(lst, 3)
-            Assert.equal(lst[0].p1, 'v1')
-            Assert.equal(lst[1].p1, 'v2')
-            Assert.equal(lst[2].p1, 'v3')
+            NodeAssert.equal(lst.length, 3)
+            NodeAssert.equal(lst[0].p1, 'v1')
+            NodeAssert.equal(lst[1].p1, 'v2')
+            NodeAssert.equal(lst[2].p1, 'v3')
           }),
         )
       })
@@ -1361,10 +1366,10 @@ function limitstest(settings) {
         cl.list$(
           { limit$: -1, sort$: { p1: 1 } },
           verify(done, function (lst) {
-            Assert.lengthOf(lst, 3)
-            Assert.equal(lst[0].p1, 'v1')
-            Assert.equal(lst[1].p1, 'v2')
-            Assert.equal(lst[2].p1, 'v3')
+            NodeAssert.equal(lst.length, 3)
+            NodeAssert.equal(lst[0].p1, 'v1')
+            NodeAssert.equal(lst[1].p1, 'v2')
+            NodeAssert.equal(lst[2].p1, 'v3')
           }),
         )
       })
@@ -1374,10 +1379,10 @@ function limitstest(settings) {
         cl.list$(
           { limit$: 'A', skip$: 'B', sort$: { p1: 1 } },
           verify(done, function (lst) {
-            Assert.lengthOf(lst, 3)
-            Assert.equal(lst[0].p1, 'v1')
-            Assert.equal(lst[1].p1, 'v2')
-            Assert.equal(lst[2].p1, 'v3')
+            NodeAssert.equal(lst.length, 3)
+            NodeAssert.equal(lst[0].p1, 'v1')
+            NodeAssert.equal(lst[1].p1, 'v2')
+            NodeAssert.equal(lst[2].p1, 'v3')
           }),
         )
       })
@@ -1394,9 +1399,9 @@ function limitstest(settings) {
           cl.list$(
             { sort$: { p1: 1 } },
             verify(done, function (lst) {
-              Assert.lengthOf(lst, 2)
-              Assert.equal(lst[0].p1, 'v1')
-              Assert.equal(lst[1].p1, 'v3')
+              NodeAssert.equal(lst.length, 2)
+              NodeAssert.equal(lst[0].p1, 'v1')
+              NodeAssert.equal(lst[1].p1, 'v3')
             }),
           )
         })
@@ -1412,9 +1417,9 @@ function limitstest(settings) {
           cl.list$(
             { sort$: { p1: 1 } },
             verify(done, function (lst) {
-              Assert.lengthOf(lst, 2)
-              Assert.equal(lst[0].p1, 'v2')
-              Assert.equal(lst[1].p1, 'v3')
+              NodeAssert.equal(lst.length, 2)
+              NodeAssert.equal(lst[0].p1, 'v2')
+              NodeAssert.equal(lst[1].p1, 'v3')
             }),
           )
         })
@@ -1432,8 +1437,8 @@ function limitstest(settings) {
             cl.list$(
               { sort$: { p1: 1 } },
               verify(done, function (lst) {
-                Assert.lengthOf(lst, 1)
-                Assert.equal(lst[0].p1, 'v1')
+                NodeAssert.equal(lst.length, 1)
+                NodeAssert.equal(lst[0].p1, 'v1')
               }),
             )
           },
@@ -1450,7 +1455,7 @@ function limitstest(settings) {
           cl.list$(
             { sort$: { p1: 1 } },
             verify(done, function (lst) {
-              Assert.lengthOf(lst, 3)
+              NodeAssert.equal(lst.length, 3)
             }),
           )
         })
@@ -1468,9 +1473,9 @@ function limitstest(settings) {
             cl.list$(
               { sort$: { p1: 1 } },
               verify(done, function (lst) {
-                Assert.lengthOf(lst, 2)
-                Assert.equal(lst[0].p1, 'v1')
-                Assert.equal(lst[1].p1, 'v2')
+                NodeAssert.equal(lst.length, 2)
+                NodeAssert.equal(lst[0].p1, 'v1')
+                NodeAssert.equal(lst[1].p1, 'v2')
               }),
             )
           },
@@ -1487,9 +1492,9 @@ function limitstest(settings) {
           cl.list$(
             { sort$: { p1: 1 } },
             verify(done, function (lst) {
-              Assert.lengthOf(lst, 2)
-              Assert.equal(lst[0].p1, 'v2')
-              Assert.equal(lst[1].p1, 'v3')
+              NodeAssert.equal(lst.length, 2)
+              NodeAssert.equal(lst[0].p1, 'v2')
+              NodeAssert.equal(lst[1].p1, 'v3')
             }),
           )
         })
@@ -1507,7 +1512,7 @@ function limitstest(settings) {
             cl.list$(
               { sort$: { p1: 1 } },
               verify(done, function (lst) {
-                Assert.lengthOf(lst, 0)
+                NodeAssert.equal(lst.length, 0)
               }),
             )
           },
@@ -1526,9 +1531,9 @@ function limitstest(settings) {
             cl.list$(
               { sort$: { p1: 1 } },
               verify(done, function (lst) {
-                Assert.lengthOf(lst, 2)
-                Assert.equal(lst[0].p1, 'v2')
-                Assert.equal(lst[1].p1, 'v3')
+                NodeAssert.equal(lst.length, 2)
+                NodeAssert.equal(lst[0].p1, 'v2')
+                NodeAssert.equal(lst[1].p1, 'v3')
               }),
             )
           },
@@ -1541,7 +1546,7 @@ function limitstest(settings) {
 }
 
 function upserttest(settings) {
-  Assert('seneca' in settings, 'settings.seneca')
+  NodeAssert.ok('seneca' in settings, 'settings.seneca')
   const si = settings.seneca
 
   const script = make_script(settings)
@@ -1763,7 +1768,7 @@ function upserttest(settings) {
                   return reject(err)
                 }
 
-                Assert.ok(user, 'user')
+                NodeAssert.ok(user, 'user')
                 target_user_id = user.id
 
                 return resolve()
@@ -1781,7 +1786,7 @@ function upserttest(settings) {
                 return reject(err)
               }
 
-              Assert.ok(user, 'user')
+              NodeAssert.ok(user, 'user')
 
               return resolve()
             })
@@ -2843,15 +2848,19 @@ function sqltest(settings) {
       Product.list$(
         { native$: 'SELECT * FROM products ORDER BY price' },
         verify(done, function (list) {
-          Assert.lengthOf(list, 2)
+          NodeAssert.equal(list.length, 2)
 
-          Assert.equal(list[0].entity$, '-/-/products')
-          Assert.equal(list[0].label, 'pear')
-          Assert.equal(list[0].price, 100)
+          NodeAssert.equal(list[0].entity$, '-/-/products')
+          NodeAssert.equal(list[0].label, 'pear')
+          // A SQL store keeps products.price in a text or decimal column,
+          // since basictest and upserttest save prices as strings such as
+          // '1.95' and expect them back as strings. The numbers saved
+          // above come back as strings too.
+          NodeAssert.equal(list[0].price, '100')
 
-          Assert.equal(list[1].entity$, '-/-/products')
-          Assert.equal(list[1].label, 'apple')
-          Assert.equal(list[1].price, 200)
+          NodeAssert.equal(list[1].entity$, '-/-/products')
+          NodeAssert.equal(list[1].label, 'apple')
+          NodeAssert.equal(list[1].price, '200')
         }),
       )
     })
@@ -2866,11 +2875,12 @@ function sqltest(settings) {
           ],
         },
         verify(done, function (list) {
-          Assert.lengthOf(list, 1)
+          NodeAssert.equal(list.length, 1)
 
-          Assert.equal(list[0].entity$, '-/-/products')
-          Assert.equal(list[0].label, 'pear')
-          Assert.equal(list[0].price, 100)
+          NodeAssert.equal(list[0].entity$, '-/-/products')
+          NodeAssert.equal(list[0].label, 'pear')
+          // A string, as in the test above.
+          NodeAssert.equal(list[0].price, '100')
         }),
       )
     })

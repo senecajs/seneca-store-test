@@ -45,7 +45,31 @@ of this release.
   did not. That applies where both sides can be objects: `arr` and
   `obj` in `should support different attribute types`,
   `points_history` in `Upserts`, and ids compared with each other
-  (nothing changes for string ids). The chai assertions are unchanged.
+  (nothing changes for string ids). The chai assertions are replaced
+  as well: see the next bullet.
+* Breaking: the checks that used chai's `assert` use
+  `node:assert/strict` too, and `chai` is no longer a dependency.
+  chai's `equal` compared with `==`; the strict `equal` also compares
+  types. A store must return each value with the type it was saved
+  with. In `should support different attribute types` and the list
+  tests that check the bar entity, `int` must be the number `11`,
+  `dec` the number `33.33` and `bol` exactly `false`. Before, `'11'`
+  passed for `11`, and `0` or `''` for `false`. `mark` and fixed ids
+  such as `'foo1'` must come back as strings. `deepEqual` of `int_arr`
+  also compares prototypes. `isNull` and `isNotNull` compare with
+  `null` as before, `lengthOf` is a strict check of `length`, and `ok`
+  and `notOk` are unchanged. Two expectations are set to what correct
+  stores return. A field that was never set (`p3` in the three
+  `should support opaque ids` tests) may be `null`, as a SQL column
+  replies, or absent, and nothing else. The `sqltest` prices are the
+  strings `'100'` and `'200'`: a SQL store keeps
+  `products.price` in a text or decimal column, which `basictest`
+  already needs, and returns it as a string. `extended` passes the
+  actual value first, so a failure shows the actual and expected
+  values the right way round. @seneca/mem-store,
+  @seneca/jsonfile-store, @seneca/redis-store, @seneca/postgres-store
+  and @seneca/knex-store pass unchanged. The documentation describes
+  the strict checks.
 * @hapi/lab is still required only when no `settings.script` is given,
   and is not declared as a dependency or a peer dependency. Without it
   a group now throws `@seneca/store-test: settings.script is not set
