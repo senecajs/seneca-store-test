@@ -98,7 +98,7 @@ See [Why a shared conformance suite](docs/explanation/why-a-shared-conformance-s
 
 * Post a [GitHub issue][github issue] for problems with the suite.
 * The Seneca documentation: [senecajs.org](https://senecajs.org) and the
-  [seneca repository docs](https://github.com/senecajs/seneca/blob/master/docs/README.md).
+  [seneca repository docs](https://github.com/senecajs/seneca/blob/main/docs/README.md).
 * Commercial support and sponsorship: [Voxgig](https://www.voxgig.com).
 
 ## API

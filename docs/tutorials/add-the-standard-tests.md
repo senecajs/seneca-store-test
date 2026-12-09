@@ -4,7 +4,7 @@ In this tutorial you write a small entity store plugin and run the
 standard store tests against it. The finished files are in
 [docs/examples/tiny-store](../examples/tiny-store/). You need Node.js 24
 or later, Seneca 4, and a basic knowledge of Seneca plugins (see the Seneca
-tutorial [Writing a plugin](https://github.com/senecajs/seneca/blob/master/docs/tutorials/writing-a-plugin.md)).
+tutorial [Writing a plugin](https://github.com/senecajs/seneca/blob/main/docs/tutorials/writing-a-plugin.md)).
 
 ## 1. What a store plugin is
 
